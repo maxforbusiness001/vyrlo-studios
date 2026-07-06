@@ -330,7 +330,7 @@ function PortfolioForm({
     const payload = {
       title,
       description,
-      live_link: liveLink || null,
+      live_link: liveLink ? (/^https?:\/\//i.test(liveLink.trim()) ? liveLink.trim() : `https://${liveLink.trim()}`) : null,
       image_url: imageUrl || null,
       display_order: displayOrder,
     };
@@ -375,7 +375,8 @@ function PortfolioForm({
       </Field>
       <Field label="Live Link">
         <input
-          type="url"
+          type="text"
+          inputMode="url"
           value={liveLink}
           onChange={(e) => setLiveLink(e.target.value)}
           className={inputCls}
