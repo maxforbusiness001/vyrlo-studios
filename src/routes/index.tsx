@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { VYRLO_WA } from "@/lib/wa";
 import { VYRLO_LOGO_URL } from "@/lib/brand";
 import { cn } from "@/lib/utils";
+import heroBg from "@/assets/hero-bg.png.asset.json";
 
 export const Route = createFileRoute("/")({
   component: Landing,
