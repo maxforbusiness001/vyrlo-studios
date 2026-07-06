@@ -28,7 +28,13 @@ export const Route = createFileRoute("/listing/$slug")({
       .maybeSingle();
     if (error) throw error;
     if (!data) throw notFound();
-    return { listing: data as Listing };
+    const listing: Listing = {
+      ...(data as unknown as Listing),
+      images: Array.isArray((data as { images: unknown }).images)
+        ? ((data as { images: unknown }).images as string[])
+        : [],
+    };
+    return { listing };
   },
   head: () => ({
     meta: [
