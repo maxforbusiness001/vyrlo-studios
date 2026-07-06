@@ -375,7 +375,8 @@ function PortfolioForm({
       </Field>
       <Field label="Live Link">
         <input
-          type="url"
+          type="text"
+          inputMode="url"
           value={liveLink}
           onChange={(e) => setLiveLink(e.target.value)}
           className={inputCls}
