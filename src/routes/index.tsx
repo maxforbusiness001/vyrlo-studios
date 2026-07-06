@@ -65,12 +65,12 @@ function Landing() {
       {/* FLOATING NAV */}
       <header
         className={cn(
-          "fixed top-4 md:top-6 inset-x-0 z-50 transition-all duration-300 px-4",
+          "fixed top-4 md:top-0 inset-x-0 z-50 transition-all duration-300 px-4 md:px-0",
         )}
       >
         <div
           className={cn(
-            "mx-auto max-w-5xl flex items-center justify-between h-14 md:h-16 px-4 md:px-6 rounded-full border transition-all duration-300",
+            "mx-auto max-w-5xl md:mx-0 md:max-w-none flex items-center justify-between h-14 md:h-16 px-4 md:px-8 rounded-full md:rounded-none border transition-all duration-300",
             scrolled
               ? "bg-background/85 backdrop-blur-lg border-border/70 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.15)]"
               : "bg-background/60 backdrop-blur-md border-border/50 shadow-[0_8px_30px_-15px_rgba(0,0,0,0.1)]",
