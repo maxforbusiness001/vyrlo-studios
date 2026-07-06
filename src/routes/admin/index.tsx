@@ -330,7 +330,7 @@ function PortfolioForm({
     const payload = {
       title,
       description,
-      live_link: liveLink || null,
+      live_link: liveLink ? (/^https?:\/\//i.test(liveLink.trim()) ? liveLink.trim() : `https://${liveLink.trim()}`) : null,
       image_url: imageUrl || null,
       display_order: displayOrder,
     };
