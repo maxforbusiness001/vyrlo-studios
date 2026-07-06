@@ -1,0 +1,763 @@
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useEffect, useState, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import {
+  LogOut,
+  Plus,
+  Trash2,
+  Pencil,
+  Copy,
+  ExternalLink,
+  ArrowUp,
+  ArrowDown,
+  Check,
+  X,
+  Loader2,
+} from "lucide-react";
+import { VYRLO_LOGO_URL } from "@/lib/brand";
+import { uploadImage, slugify } from "@/lib/admin-utils";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/admin/")({
+  component: AdminDashboard,
+});
+
+type Portfolio = {
+  id: string;
+  title: string;
+  description: string;
+  image_url: string | null;
+  live_link: string | null;
+  display_order: number;
+};
+
+type Listing = {
+  id: string;
+  business_name: string;
+  property_title: string;
+  description: string;
+  price: string | null;
+  location: string | null;
+  bhk_type: string | null;
+  area_sqft: string | null;
+  images: string[];
+  whatsapp_number: string;
+  slug: string;
+  is_active: boolean;
+  created_at: string;
+};
+
+function AdminDashboard() {
+  const navigate = useNavigate();
+  const [checking, setChecking] = useState(true);
+  const [tab, setTab] = useState<"portfolio" | "listings">("portfolio");
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        navigate({ to: "/admin/login" });
+        return;
+      }
+      // Try to claim admin (bootstrap)
+      await supabase.rpc("claim_admin");
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.session.user.id)
+        .eq("role", "admin");
+      if (!roles || roles.length === 0) {
+        toast.error("You are not an admin.");
+        await supabase.auth.signOut();
+        navigate({ to: "/admin/login" });
+        return;
+      }
+      setChecking(false);
+    })();
+  }, [navigate]);
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/admin/login" });
+  }
+
+  if (checking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-background">
+      <header className="border-b border-border/60">
+        <div className="container-x flex items-center justify-between h-16">
+          <Link to="/" className="flex items-center gap-2.5">
+            <img src={VYRLO_LOGO_URL} alt="" className="h-8 w-8 rounded" />
+            <span className="font-bold tracking-tight">Vyrlo Admin</span>
+          </Link>
+          <button
+            onClick={signOut}
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+        </div>
+      </header>
+
+      <div className="container-x py-8">
+        <div className="flex gap-2 border-b border-border mb-8">
+          {(["portfolio", "listings"] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={cn(
+                "px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors capitalize",
+                tab === t
+                  ? "border-gold text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+
+        {tab === "portfolio" ? <PortfolioTab /> : <ListingsTab />}
+      </div>
+    </main>
+  );
+}
+
+// -------- Portfolio Tab --------
+function PortfolioTab() {
+  const [items, setItems] = useState<Portfolio[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Portfolio | null>(null);
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("portfolio_projects")
+      .select("*")
+      .order("display_order", { ascending: true })
+      .order("created_at", { ascending: false });
+    if (error) toast.error(error.message);
+    else setItems((data as Portfolio[]) ?? []);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function del(id: string) {
+    if (!confirm("Delete this project?")) return;
+    const { error } = await supabase.from("portfolio_projects").delete().eq("id", id);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Deleted");
+      load();
+    }
+  }
+
+  async function move(id: string, dir: -1 | 1) {
+    const idx = items.findIndex((i) => i.id === id);
+    const swap = items[idx + dir];
+    if (!swap) return;
+    const cur = items[idx];
+    await supabase
+      .from("portfolio_projects")
+      .update({ display_order: swap.display_order })
+      .eq("id", cur.id);
+    await supabase
+      .from("portfolio_projects")
+      .update({ display_order: cur.display_order })
+      .eq("id", swap.id);
+    load();
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-bold">Portfolio Projects</h2>
+        <button
+          onClick={() => {
+            setEditing(null);
+            setShowForm(true);
+          }}
+          className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-gold-foreground"
+        >
+          <Plus className="h-4 w-4" /> Add Project
+        </button>
+      </div>
+
+      {showForm && (
+        <PortfolioForm
+          initial={editing}
+          onClose={() => setShowForm(false)}
+          onSaved={() => {
+            setShowForm(false);
+            load();
+          }}
+        />
+      )}
+
+      <div className="rounded-xl border border-border/70 bg-surface overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-surface-elevated text-left">
+            <tr>
+              <th className="p-3 font-medium w-20">Order</th>
+              <th className="p-3 font-medium">Title</th>
+              <th className="p-3 font-medium">Live Link</th>
+              <th className="p-3 font-medium w-32 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.length === 0 && (
+              <tr>
+                <td colSpan={4} className="p-8 text-center text-muted-foreground">
+                  No projects yet.
+                </td>
+              </tr>
+            )}
+            {items.map((p, i) => (
+              <tr key={p.id} className="border-t border-border/60">
+                <td className="p-3">
+                  <div className="flex items-center gap-1">
+                    <button
+                      disabled={i === 0}
+                      onClick={() => move(p.id, -1)}
+                      className="p-1 rounded hover:bg-surface-elevated disabled:opacity-30"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      disabled={i === items.length - 1}
+                      onClick={() => move(p.id, 1)}
+                      className="p-1 rounded hover:bg-surface-elevated disabled:opacity-30"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </td>
+                <td className="p-3">
+                  <div className="flex items-center gap-3">
+                    {p.image_url && (
+                      <img src={p.image_url} alt="" className="h-10 w-16 object-cover rounded" />
+                    )}
+                    <div>
+                      <div className="font-medium">{p.title}</div>
+                      <div className="text-xs text-muted-foreground line-clamp-1">
+                        {p.description}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td className="p-3">
+                  {p.live_link && (
+                    <a
+                      href={p.live_link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-gold text-xs"
+                    >
+                      Visit <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </td>
+                <td className="p-3 text-right">
+                  <button
+                    onClick={() => {
+                      setEditing(p);
+                      setShowForm(true);
+                    }}
+                    className="p-2 rounded hover:bg-surface-elevated"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => del(p.id)}
+                    className="p-2 rounded hover:bg-surface-elevated text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function PortfolioForm({
+  initial,
+  onClose,
+  onSaved,
+}: {
+  initial: Portfolio | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [liveLink, setLiveLink] = useState(initial?.live_link ?? "");
+  const [imageUrl, setImageUrl] = useState(initial?.image_url ?? "");
+  const [displayOrder, setDisplayOrder] = useState(initial?.display_order ?? 0);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadImage(file, "portfolio");
+      setImageUrl(url);
+      toast.success("Image uploaded");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    const payload = {
+      title,
+      description,
+      live_link: liveLink || null,
+      image_url: imageUrl || null,
+      display_order: displayOrder,
+    };
+    const { error } = initial
+      ? await supabase.from("portfolio_projects").update(payload).eq("id", initial.id)
+      : await supabase.from("portfolio_projects").insert(payload);
+    setSaving(false);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(initial ? "Updated" : "Created");
+      onSaved();
+    }
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      className="mb-6 rounded-xl border border-border/70 bg-surface p-6 space-y-4"
+    >
+      <div className="flex items-center justify-between">
+        <h3 className="font-bold">{initial ? "Edit Project" : "New Project"}</h3>
+        <button type="button" onClick={onClose} className="text-muted-foreground">
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+      <Field label="Title">
+        <input
+          required
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className={inputCls}
+        />
+      </Field>
+      <Field label="Description">
+        <textarea
+          required
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows={2}
+          className={inputCls}
+        />
+      </Field>
+      <Field label="Live Link">
+        <input
+          type="url"
+          value={liveLink}
+          onChange={(e) => setLiveLink(e.target.value)}
+          className={inputCls}
+          placeholder="https://…"
+        />
+      </Field>
+      <Field label="Display Order (lower = first)">
+        <input
+          type="number"
+          value={displayOrder}
+          onChange={(e) => setDisplayOrder(Number(e.target.value))}
+          className={inputCls}
+        />
+      </Field>
+      <Field label="Image">
+        <div className="flex items-center gap-3">
+          <input type="file" accept="image/*" onChange={onFile} className="text-sm" />
+          {uploading && <Loader2 className="h-4 w-4 animate-spin" />}
+        </div>
+        {imageUrl && (
+          <img src={imageUrl} alt="" className="mt-2 h-24 rounded object-cover" />
+        )}
+      </Field>
+      <div className="flex gap-2 justify-end pt-2">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm rounded-lg border border-border">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={saving}
+          className="px-4 py-2 text-sm rounded-lg bg-gold text-gold-foreground font-semibold disabled:opacity-60"
+        >
+          {saving ? "Saving…" : "Save"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+// -------- Listings Tab --------
+function ListingsTab() {
+  const [items, setItems] = useState<Listing[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Listing | null>(null);
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("listings")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (error) toast.error(error.message);
+    else setItems((data as Listing[]) ?? []);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function del(id: string) {
+    if (!confirm("Delete this listing? This cannot be undone.")) return;
+    const { error } = await supabase.from("listings").delete().eq("id", id);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Deleted");
+      load();
+    }
+  }
+
+  async function toggleActive(l: Listing) {
+    const { error } = await supabase
+      .from("listings")
+      .update({ is_active: !l.is_active })
+      .eq("id", l.id);
+    if (error) toast.error(error.message);
+    else load();
+  }
+
+  function copyLink(slug: string) {
+    const url = `${window.location.origin}/listing/${slug}`;
+    navigator.clipboard.writeText(url);
+    toast.success("Link copied");
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-xl font-bold">Real Estate Listings</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Private client landing pages. Not shown anywhere on the public site.
+          </p>
+        </div>
+        <button
+          onClick={() => {
+            setEditing(null);
+            setShowForm(true);
+          }}
+          className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-gold-foreground"
+        >
+          <Plus className="h-4 w-4" /> Add Listing
+        </button>
+      </div>
+
+      {showForm && (
+        <ListingForm
+          initial={editing}
+          onClose={() => setShowForm(false)}
+          onSaved={() => {
+            setShowForm(false);
+            load();
+          }}
+        />
+      )}
+
+      <div className="rounded-xl border border-border/70 bg-surface overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-surface-elevated text-left">
+            <tr>
+              <th className="p-3 font-medium">Business</th>
+              <th className="p-3 font-medium">Property</th>
+              <th className="p-3 font-medium">Status</th>
+              <th className="p-3 font-medium text-right w-64">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.length === 0 && (
+              <tr>
+                <td colSpan={4} className="p-8 text-center text-muted-foreground">
+                  No listings yet.
+                </td>
+              </tr>
+            )}
+            {items.map((l) => (
+              <tr key={l.id} className="border-t border-border/60">
+                <td className="p-3 font-medium">{l.business_name}</td>
+                <td className="p-3">
+                  <div>{l.property_title}</div>
+                  <div className="text-xs text-muted-foreground">/{l.slug}</div>
+                </td>
+                <td className="p-3">
+                  <button
+                    onClick={() => toggleActive(l)}
+                    className={cn(
+                      "px-2 py-1 rounded text-xs font-medium",
+                      l.is_active
+                        ? "bg-whatsapp/20 text-whatsapp"
+                        : "bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {l.is_active ? "Active" : "Inactive"}
+                  </button>
+                </td>
+                <td className="p-3 text-right">
+                  <button
+                    onClick={() => copyLink(l.slug)}
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-surface-elevated"
+                  >
+                    <Copy className="h-3.5 w-3.5" /> Copy Link
+                  </button>
+                  <a
+                    href={`/listing/${l.slug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-surface-elevated"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" /> View
+                  </a>
+                  <button
+                    onClick={() => {
+                      setEditing(l);
+                      setShowForm(true);
+                    }}
+                    className="p-2 rounded hover:bg-surface-elevated"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => del(l.id)}
+                    className="p-2 rounded hover:bg-surface-elevated text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function ListingForm({
+  initial,
+  onClose,
+  onSaved,
+}: {
+  initial: Listing | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [businessName, setBusinessName] = useState(initial?.business_name ?? "");
+  const [propertyTitle, setPropertyTitle] = useState(initial?.property_title ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [price, setPrice] = useState(initial?.price ?? "");
+  const [location, setLocation] = useState(initial?.location ?? "");
+  const [bhkType, setBhkType] = useState(initial?.bhk_type ?? "");
+  const [areaSqft, setAreaSqft] = useState(initial?.area_sqft ?? "");
+  const [whatsappNumber, setWhatsappNumber] = useState(initial?.whatsapp_number ?? "");
+  const [slug, setSlug] = useState(initial?.slug ?? "");
+  const [slugTouched, setSlugTouched] = useState(!!initial);
+  const [isActive, setIsActive] = useState(initial?.is_active ?? true);
+  const [images, setImages] = useState<string[]>(initial?.images ?? []);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!slugTouched) setSlug(slugify(propertyTitle));
+  }, [propertyTitle, slugTouched]);
+
+  async function onFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
+    setUploading(true);
+    try {
+      const urls = await Promise.all(files.map((f) => uploadImage(f, "listings")));
+      setImages((prev) => [...prev, ...urls]);
+      toast.success(`${urls.length} image(s) uploaded`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  }
+
+  function removeImage(i: number) {
+    setImages((prev) => prev.filter((_, idx) => idx !== i));
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!slug.trim()) {
+      toast.error("Slug is required");
+      return;
+    }
+    setSaving(true);
+    const payload = {
+      business_name: businessName,
+      property_title: propertyTitle,
+      description,
+      price: price || null,
+      location: location || null,
+      bhk_type: bhkType || null,
+      area_sqft: areaSqft || null,
+      images,
+      whatsapp_number: whatsappNumber,
+      slug: slug.trim(),
+      is_active: isActive,
+    };
+    const { error } = initial
+      ? await supabase.from("listings").update(payload).eq("id", initial.id)
+      : await supabase.from("listings").insert(payload);
+    setSaving(false);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(initial ? "Updated" : "Created");
+      onSaved();
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="mb-6 rounded-xl border border-border/70 bg-surface p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="font-bold">{initial ? "Edit Listing" : "New Listing"}</h3>
+        <button type="button" onClick={onClose} className="text-muted-foreground">
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <Field label="Business Name">
+          <input required value={businessName} onChange={(e) => setBusinessName(e.target.value)} className={inputCls} />
+        </Field>
+        <Field label="Property Title">
+          <input required value={propertyTitle} onChange={(e) => setPropertyTitle(e.target.value)} className={inputCls} />
+        </Field>
+      </div>
+
+      <Field label="Description">
+        <textarea required rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls} />
+      </Field>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <Field label="Price">
+          <input value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} placeholder="₹1.2 Cr" />
+        </Field>
+        <Field label="Location">
+          <input value={location} onChange={(e) => setLocation(e.target.value)} className={inputCls} />
+        </Field>
+        <Field label="BHK Type">
+          <input value={bhkType} onChange={(e) => setBhkType(e.target.value)} className={inputCls} placeholder="3 BHK" />
+        </Field>
+        <Field label="Area (sqft)">
+          <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} />
+        </Field>
+      </div>
+
+      <Field label="Client WhatsApp Number (with country code, digits only)">
+        <input required value={whatsappNumber} onChange={(e) => setWhatsappNumber(e.target.value)} className={inputCls} placeholder="919876543210" />
+      </Field>
+
+      <Field label="Slug (URL)">
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">/listing/</span>
+          <input
+            required
+            value={slug}
+            onChange={(e) => {
+              setSlug(e.target.value);
+              setSlugTouched(true);
+            }}
+            className={inputCls}
+          />
+        </div>
+      </Field>
+
+      <Field label="Image Gallery">
+        <input type="file" accept="image/*" multiple onChange={onFiles} className="text-sm" />
+        {uploading && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
+            <Loader2 className="h-4 w-4 animate-spin" /> Uploading…
+          </div>
+        )}
+        {images.length > 0 && (
+          <div className="mt-3 grid grid-cols-3 md:grid-cols-5 gap-2">
+            {images.map((url, i) => (
+              <div key={i} className="relative group">
+                <img src={url} alt="" className="w-full aspect-square object-cover rounded" />
+                <button
+                  type="button"
+                  onClick={() => removeImage(i)}
+                  className="absolute top-1 right-1 p-1 bg-background/80 rounded opacity-0 group-hover:opacity-100"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </Field>
+
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={isActive} onChange={(e) => setIsActive(e.target.checked)} />
+        <span>Active (visible at /listing/{slug || "…"})</span>
+      </label>
+
+      <div className="flex gap-2 justify-end pt-2">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-sm rounded-lg border border-border">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={saving}
+          className="px-4 py-2 text-sm rounded-lg bg-gold text-gold-foreground font-semibold disabled:opacity-60 inline-flex items-center gap-2"
+        >
+          {saving ? "Saving…" : <><Check className="h-4 w-4" /> Save Listing</>}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+// ---- shared UI ----
+const inputCls =
+  "w-full rounded-lg border border-border bg-input px-3 py-2 text-sm outline-none focus:border-gold";
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="text-xs font-medium text-muted-foreground">{label}</label>
+      <div className="mt-1">{children}</div>
+    </div>
+  );
+}
