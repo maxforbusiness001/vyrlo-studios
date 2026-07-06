@@ -62,21 +62,25 @@ function Landing() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      {/* NAV */}
+      {/* FLOATING NAV */}
       <header
         className={cn(
-          "fixed top-0 inset-x-0 z-50 transition-all duration-300",
-          scrolled
-            ? "bg-background/85 backdrop-blur-lg border-b border-border/60"
-            : "bg-transparent",
+          "fixed top-4 md:top-6 inset-x-0 z-50 transition-all duration-300 px-4",
         )}
       >
-        <div className="container-x flex items-center justify-between h-16 md:h-20">
+        <div
+          className={cn(
+            "mx-auto max-w-5xl flex items-center justify-between h-14 md:h-16 px-4 md:px-6 rounded-full border transition-all duration-300",
+            scrolled
+              ? "bg-background/85 backdrop-blur-lg border-border/70 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.15)]"
+              : "bg-background/60 backdrop-blur-md border-border/50 shadow-[0_8px_30px_-15px_rgba(0,0,0,0.1)]",
+          )}
+        >
           <a href="#home" className="flex items-center gap-2.5">
-            <img src={VYRLO_LOGO_URL} alt="Vyrlo Studios" className="h-9 w-9 rounded" />
-            <span className="font-bold tracking-tight text-lg">Vyrlo Studios</span>
+            <img src={VYRLO_LOGO_URL} alt="Vyrlo Studios" className="h-8 w-8 rounded" />
+            <span className="font-bold tracking-tight text-base md:text-lg">Vyrlo Studios</span>
           </a>
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden md:flex items-center gap-7">
             {navLinks.map((l) => (
               <a
                 key={l.href}
@@ -97,7 +101,7 @@ function Landing() {
             WhatsApp
           </a>
           <button
-            className="md:hidden p-2 -mr-2"
+            className="md:hidden p-2 -mr-1"
             onClick={() => setMobileOpen((s) => !s)}
             aria-label="Menu"
           >
@@ -105,8 +109,8 @@ function Landing() {
           </button>
         </div>
         {mobileOpen && (
-          <div className="md:hidden border-t border-border/60 bg-background/95 backdrop-blur">
-            <div className="container-x py-4 flex flex-col gap-4">
+          <div className="md:hidden mx-auto max-w-5xl mt-2 rounded-2xl border border-border/60 bg-background/95 backdrop-blur-lg shadow-lg">
+            <div className="px-5 py-4 flex flex-col gap-4">
               {navLinks.map((l) => (
                 <a
                   key={l.href}
@@ -133,11 +137,14 @@ function Landing() {
 
       {/* HERO */}
       <section id="home" className="relative pt-32 md:pt-44 pb-20 md:pb-32 overflow-hidden">
-        <div className="absolute inset-0 bg-hero-glow pointer-events-none" />
-        <div className="absolute inset-x-0 top-0 h-[600px] bg-[radial-gradient(ellipse_at_center,oklch(0.95_0.02_85)_0%,transparent_70%)] pointer-events-none" />
+        <div
+          className="absolute inset-0 pointer-events-none bg-cover bg-center"
+          style={{ backgroundImage: `url(${heroBg.url})` }}
+        />
+        <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-background/90 via-background/70 to-transparent" />
         <div className="container-x relative">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated border border-border/60 text-xs font-medium text-muted-foreground mb-6">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated/80 backdrop-blur border border-border/60 text-xs font-medium text-muted-foreground mb-6">
               <span className="h-1.5 w-1.5 rounded-full bg-gold animate-pulse" />
               Now taking projects for Q3
             </span>
@@ -161,7 +168,7 @@ function Landing() {
                 href={VYRLO_WA.general}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-6 py-3.5 text-sm font-semibold text-foreground hover:bg-surface-elevated transition-colors"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 backdrop-blur px-6 py-3.5 text-sm font-semibold text-foreground hover:bg-surface-elevated transition-colors"
               >
                 <MessageCircle className="h-4 w-4 text-whatsapp" />
                 Chat on WhatsApp
