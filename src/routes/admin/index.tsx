@@ -406,10 +406,10 @@ function PortfolioForm({
         </button>
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploading}
           className="px-4 py-2 text-sm rounded-lg bg-gold text-gold-foreground font-semibold disabled:opacity-60"
         >
-          {saving ? "Saving…" : "Save"}
+          {uploading ? "Uploading image…" : saving ? "Saving…" : "Save"}
         </button>
       </div>
     </form>
