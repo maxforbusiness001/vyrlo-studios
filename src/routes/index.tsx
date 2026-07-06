@@ -65,21 +65,18 @@ function Landing() {
       {/* FLOATING NAV */}
       <header
         className={cn(
-          "fixed top-4 md:top-0 inset-x-0 z-50 transition-all duration-300 px-4 md:px-0",
+          "fixed top-4 md:top-6 inset-x-0 z-50 transition-all duration-300 px-4",
         )}
       >
         <div
           className={cn(
-            "mx-auto max-w-5xl md:mx-0 md:max-w-none flex items-center justify-between h-14 md:h-16 px-4 md:px-8 rounded-full md:rounded-none border transition-all duration-300",
+            "mx-auto max-w-5xl flex items-center justify-between h-14 md:h-16 px-4 md:px-8 rounded-full border transition-all duration-300",
             scrolled
               ? "bg-background/85 backdrop-blur-lg border-border/70 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.15)]"
               : "bg-background/60 backdrop-blur-md border-border/50 shadow-[0_8px_30px_-15px_rgba(0,0,0,0.1)]",
           )}
         >
-          <a href="#home" className="flex items-center gap-2.5">
-            <img src={VYRLO_LOGO_URL} alt="Vyrlo Studios" className="h-8 w-8 rounded" />
-            <span className="font-bold tracking-tight text-base md:text-lg">Vyrlo Studios</span>
-          </a>
+          <a href="#home" className="font-bold tracking-tight text-base md:text-lg">Vyrlo Studios</a>
           <nav className="hidden md:flex items-center gap-7">
             {navLinks.map((l) => (
               <a
