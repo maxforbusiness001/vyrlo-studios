@@ -44,18 +44,18 @@
 :root {
   --radius: 0.75rem;
 
-  /* Deep midnight base with warm gold accent */
-  --background: oklch(0.14 0.015 265);
-  --foreground: oklch(0.97 0.005 260);
+  /* Light theme: clean white base with warm gold accent */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.15 0 0);
 
-  --surface: oklch(0.18 0.018 265);
-  --surface-elevated: oklch(0.22 0.022 265);
+  --surface: oklch(0.97 0 0);
+  --surface-elevated: oklch(0.95 0 0);
 
-  --card: oklch(0.18 0.018 265);
-  --card-foreground: oklch(0.97 0.005 260);
+  --card: oklch(0.97 0 0);
+  --card-foreground: oklch(0.15 0 0);
 
-  --popover: oklch(0.18 0.018 265);
-  --popover-foreground: oklch(0.97 0.005 260);
+  --popover: oklch(0.97 0 0);
+  --popover-foreground: oklch(0.15 0 0);
 
   --primary: oklch(0.82 0.14 85);
   --primary-foreground: oklch(0.14 0.015 265);
@@ -63,38 +63,38 @@
   --gold: oklch(0.82 0.14 85);
   --gold-foreground: oklch(0.14 0.015 265);
 
-  --secondary: oklch(0.25 0.02 265);
-  --secondary-foreground: oklch(0.97 0.005 260);
+  --secondary: oklch(0.94 0.01 265);
+  --secondary-foreground: oklch(0.15 0 0);
 
-  --muted: oklch(0.23 0.018 265);
-  --muted-foreground: oklch(0.7 0.018 265);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.45 0.015 265);
 
   --accent: oklch(0.82 0.14 85);
   --accent-foreground: oklch(0.14 0.015 265);
 
   --whatsapp: oklch(0.68 0.17 150);
-  --whatsapp-foreground: oklch(0.14 0.02 150);
+  --whatsapp-foreground: oklch(1 0 0);
 
   --destructive: oklch(0.62 0.22 27);
-  --destructive-foreground: oklch(0.97 0.005 260);
+  --destructive-foreground: oklch(1 0 0);
 
-  --border: oklch(0.28 0.018 265);
-  --input: oklch(0.24 0.018 265);
+  --border: oklch(0.9 0.01 265);
+  --input: oklch(0.94 0.01 265);
   --ring: oklch(0.82 0.14 85);
 
   --gradient-hero: radial-gradient(
     ellipse at top,
-    oklch(0.24 0.03 85 / 0.35) 0%,
+    oklch(0.95 0.02 85 / 0.5) 0%,
     transparent 55%
   );
   --gradient-gold: linear-gradient(135deg, oklch(0.85 0.14 88), oklch(0.75 0.15 75));
   --shadow-glow: 0 0 60px -10px oklch(0.82 0.14 85 / 0.35);
-  --shadow-card: 0 20px 40px -20px oklch(0 0 0 / 0.5);
+  --shadow-card: 0 20px 40px -20px oklch(0 0 0 / 0.08);
 }
 
 .dark {
-  --background: oklch(0.14 0.015 265);
-  --foreground: oklch(0.97 0.005 260);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.15 0 0);
 }
 
 @layer base {
