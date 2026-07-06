@@ -133,8 +133,7 @@ function Landing() {
       </header>
 
       {/* HERO */}
-      <section id="home" className="relative pt-32 md:pt-44 pb-20 md:pb-32 overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-surface-elevated/40 via-background to-background" />
+      <section id="home" className="relative bg-background pt-32 md:pt-44 pb-20 md:pb-32 overflow-hidden">
         <div className="container-x relative">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated/80 backdrop-blur border border-border/60 text-xs font-medium text-muted-foreground mb-6">
