@@ -60,8 +60,8 @@ function AdminDashboard() {
         navigate({ to: "/admin/login" });
         return;
       }
-      // Try to claim admin (bootstrap)
-      await supabase.rpc("claim_admin");
+      // Verify admin role
+
       const { data: roles } = await supabase
         .from("user_roles")
         .select("role")
