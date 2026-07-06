@@ -134,11 +134,7 @@ function Landing() {
 
       {/* HERO */}
       <section id="home" className="relative pt-32 md:pt-44 pb-20 md:pb-32 overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none bg-cover bg-center"
-          style={{ backgroundImage: `url(${heroBg.url})` }}
-        />
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-background/90 via-background/80 to-background/95" />
+        <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-surface-elevated/40 via-background to-background" />
         <div className="container-x relative">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated/80 backdrop-blur border border-border/60 text-xs font-medium text-muted-foreground mb-6">
