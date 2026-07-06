@@ -107,7 +107,7 @@ function ListingPage() {
                         onClick={() => setIdx(i)}
                         className={
                           "h-1.5 w-6 rounded-full " +
-                          (i === idx ? "bg-gold" : "bg-white/40")
+                          (i === idx ? "bg-gold" : "bg-black/30")
                         }
                       />
                     ))}
