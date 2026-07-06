@@ -133,7 +133,7 @@ function Landing() {
       {/* HERO */}
       <section id="home" className="relative pt-32 md:pt-44 pb-20 md:pb-32 overflow-hidden">
         <div className="absolute inset-0 bg-hero-glow pointer-events-none" />
-        <div className="absolute inset-x-0 top-0 h-[600px] bg-[radial-gradient(ellipse_at_center,oklch(0.22_0.02_260)_0%,transparent_70%)] pointer-events-none" />
+        <div className="absolute inset-x-0 top-0 h-[600px] bg-[radial-gradient(ellipse_at_center,oklch(0.95_0.02_85)_0%,transparent_70%)] pointer-events-none" />
         <div className="container-x relative">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated border border-border/60 text-xs font-medium text-muted-foreground mb-6">
