@@ -64,7 +64,7 @@ function ListingPage() {
     `Hi, I'm interested in ${listing.property_title}`,
   );
 
-  const images = listing.images.length ? listing.images : [];
+  const images: string[] = listing.images.length ? listing.images : [];
   const cur = images[idx];
 
   return (
