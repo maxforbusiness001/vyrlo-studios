@@ -223,7 +223,7 @@ function Landing() {
                 "No website required",
                 "Instant lead capture on tap",
                 "Shareable on Instagram, Facebook, Whatsapp",
-                "Live in under 24 hours",
+                "Live in under 5 minutes",
               ]}
               accent
             />
