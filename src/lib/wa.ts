@@ -1,5 +1,5 @@
 // WhatsApp helpers
-export const VYRLO_WA_NUMBER = "91XXXXXXXXXX";
+export const VYRLO_WA_NUMBER = "919398102088";
 
 export function waLink(number: string, message: string): string {
   const digits = number.replace(/\D/g, "");
