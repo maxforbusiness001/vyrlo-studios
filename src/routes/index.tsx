@@ -205,7 +205,7 @@ function Landing() {
             <ServiceCard
               icon={<Monitor className="h-6 w-6" />}
               title="Full Websites"
-              subtitle="For local businesses"
+              subtitle="FOR BUSINESSES"
               description="Custom-built websites for real estate, dealerships, retail, and service businesses. Designed to convert visitors into customers."
               bullets={[
                 "Modern, on-brand design",
