@@ -171,6 +171,19 @@ function Landing() {
                 <MessageCircle className="h-4 w-4 text-whatsapp" />
                 Chat on WhatsApp
               </a>
+              <a
+                href="https://instagram.com/vyrlo.studios"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Vyrlo Studios on Instagram"
+                className="inline-flex items-center justify-center h-12 w-12 rounded-full text-white shadow-[var(--shadow-glow)] hover:opacity-90 transition-opacity"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)",
+                }}
+              >
+                <Instagram className="h-5 w-5" />
+              </a>
             </div>
             <div className="mt-14 flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
