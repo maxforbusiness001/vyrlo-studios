@@ -37,6 +37,14 @@ function Landing() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
+  const projectsScrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollProjects = (dir: "left" | "right") => {
+    const el = projectsScrollRef.current;
+    if (!el) return;
+    const amount = el.clientWidth * 0.9;
+    el.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
