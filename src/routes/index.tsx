@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   MessageCircle,
   Monitor,
@@ -35,6 +37,14 @@ function Landing() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [projects, setProjects] = useState<PortfolioProject[]>([]);
+  const projectsScrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollProjects = (dir: "left" | "right") => {
+    const el = projectsScrollRef.current;
+    if (!el) return;
+    const amount = el.clientWidth * 0.9;
+    el.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -257,12 +267,40 @@ function Landing() {
                 Recent projects
               </h2>
             </div>
+            <div className="hidden md:flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollProjects("left")}
+                aria-label="Scroll left"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border/70 bg-surface hover:bg-surface-elevated hover:border-gold/50 transition-colors"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollProjects("right")}
+                aria-label="Scroll right"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border/70 bg-surface hover:bg-surface-elevated hover:border-gold/50 transition-colors"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            {(projects.length ? projects : FALLBACK_PROJECTS).map((p) => (
-              <ProjectCard key={p.id} project={p} />
-            ))}
+          <div className="relative">
+            <div
+              ref={projectsScrollRef}
+              className="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 -mx-4 px-4 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {(projects.length ? projects : FALLBACK_PROJECTS).map((p) => (
+                <div
+                  key={p.id}
+                  className="snap-start shrink-0 w-[85%] sm:w-[70%] md:w-[calc(50%-12px)]"
+                >
+                  <ProjectCard project={p} />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
