@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   MessageCircle,
   Monitor,
