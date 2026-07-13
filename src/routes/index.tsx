@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -403,9 +403,16 @@ function Landing() {
               </div>
             </div>
           </div>
+          <Link
+            to="/listings"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-surface px-4 py-2 text-xs font-semibold text-foreground hover:border-gold/60 hover:bg-surface-elevated transition-colors"
+          >
+            View all listings <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
           <div className="text-xs text-muted-foreground">
             © {new Date().getFullYear()} Vyrlo Studios. All rights reserved.
           </div>
+
         </div>
       </footer>
     </main>
