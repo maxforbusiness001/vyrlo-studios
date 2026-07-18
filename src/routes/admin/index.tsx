@@ -37,9 +37,11 @@ type Listing = {
   business_name: string;
   property_title: string;
   description: string;
+  overview: string | null;
   price: string | null;
   location: string | null;
   bhk_type: string | null;
+  baths: string | null;
   area_sqft: string | null;
   images: string[];
   whatsapp_number: string;
