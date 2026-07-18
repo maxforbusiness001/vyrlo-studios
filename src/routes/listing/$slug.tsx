@@ -198,7 +198,7 @@ function ListingPage() {
               Amenities
             </h2>
             <ul className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
-              {listing.amenities.map((a, i) => (
+              {listing.amenities.map((a: string, i: number) => (
                 <li key={i} className="flex items-start gap-3 text-base md:text-lg">
                   <span className="mt-2.5 h-1.5 w-1.5 rounded-full bg-gold shrink-0" />
                   <span>{a}</span>
