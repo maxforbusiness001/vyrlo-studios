@@ -634,6 +634,11 @@ function ListingForm({
       return;
     }
     setSaving(true);
+    const amenities = amenitiesText
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const videoUrl = videoTourUrl.trim();
     const payload = {
       business_name: businessName,
       property_title: propertyTitle,
@@ -641,7 +646,15 @@ function ListingForm({
       price: price || null,
       location: location || null,
       bhk_type: bhkType || null,
+      baths: baths || null,
       area_sqft: areaSqft || null,
+      overview,
+      amenities,
+      video_tour_url: videoUrl
+        ? /^https?:\/\//i.test(videoUrl)
+          ? videoUrl
+          : `https://${videoUrl}`
+        : null,
       images,
       whatsapp_number: whatsappNumber,
       slug: slug.trim(),
