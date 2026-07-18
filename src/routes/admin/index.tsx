@@ -700,13 +700,28 @@ function ListingForm({
         <Field label="Location">
           <input value={location} onChange={(e) => setLocation(e.target.value)} className={inputCls} />
         </Field>
-        <Field label="BHK Type">
-          <input value={bhkType} onChange={(e) => setBhkType(e.target.value)} className={inputCls} placeholder="3 BHK" />
+        <Field label="BHK">
+          <input value={bhkType} onChange={(e) => setBhkType(e.target.value)} className={inputCls} placeholder="2" />
+        </Field>
+        <Field label="Baths">
+          <input value={baths} onChange={(e) => setBaths(e.target.value)} className={inputCls} placeholder="2" />
         </Field>
         <Field label="Area (sqft)">
-          <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} />
+          <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} placeholder="1,080" />
         </Field>
       </div>
+
+      <Field label="Overview (shown under 'Overview' heading — supports line breaks)">
+        <textarea rows={6} value={overview} onChange={(e) => setOverview(e.target.value)} className={inputCls} placeholder="HIGHLIGHTS - SPECIFICATIONS - ULTRA DELUXE FLATS&#10;&#10;1) RERA APPROVED&#10;2) 1080sft | 2BHK | North" />
+      </Field>
+
+      <Field label="Amenities (one per line)">
+        <textarea rows={4} value={amenitiesText} onChange={(e) => setAmenitiesText(e.target.value)} className={inputCls} placeholder="EV Charging Points&#10;False Ceiling With Lights&#10;Fully Granite Furnishing" />
+      </Field>
+
+      <Field label="Video Tour URL (Instagram Reel, YouTube, etc.)">
+        <input value={videoTourUrl} onChange={(e) => setVideoTourUrl(e.target.value)} className={inputCls} placeholder="https://www.instagram.com/reel/..." />
+      </Field>
 
       <Field label="Client WhatsApp Number (with country code, digits only)">
         <input required value={whatsappNumber} onChange={(e) => setWhatsappNumber(e.target.value)} className={inputCls} placeholder="919876543210" />
