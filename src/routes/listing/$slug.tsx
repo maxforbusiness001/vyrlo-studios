@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { MessageCircle, MapPin, Home, Ruler, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { waLink } from "@/lib/wa";
 
 type Listing = {
@@ -12,7 +12,11 @@ type Listing = {
   price: string | null;
   location: string | null;
   bhk_type: string | null;
+  baths: string | null;
   area_sqft: string | null;
+  overview: string;
+  amenities: string[];
+  video_tour_url: string | null;
   images: string[];
   whatsapp_number: string;
   slug: string;
@@ -28,11 +32,12 @@ export const Route = createFileRoute("/listing/$slug")({
       .maybeSingle();
     if (error) throw error;
     if (!data) throw notFound();
+    const raw = data as Record<string, unknown>;
     const listing: Listing = {
-      ...(data as unknown as Listing),
-      images: Array.isArray((data as { images: unknown }).images)
-        ? ((data as { images: unknown }).images as string[])
-        : [],
+      ...(raw as unknown as Listing),
+      images: Array.isArray(raw.images) ? (raw.images as string[]) : [],
+      amenities: Array.isArray(raw.amenities) ? (raw.amenities as string[]) : [],
+      overview: typeof raw.overview === "string" ? (raw.overview as string) : "",
     };
     return { listing };
   },
@@ -67,36 +72,36 @@ function ListingPage() {
   const images: string[] = listing.images.length ? listing.images : [];
   const cur = images[idx];
 
-  return (
-    <main className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/60">
-        <div className="container-x py-5">
-          <div className="text-xs uppercase tracking-widest text-gold font-semibold">
-            {listing.location || "Real Estate"}
-          </div>
-          <h1 className="mt-1 text-2xl md:text-4xl font-extrabold tracking-tight">
-            {listing.business_name}
-          </h1>
-        </div>
-      </header>
+  const stats: Array<{ value: string; label: string }> = [];
+  if (listing.bhk_type) stats.push({ value: listing.bhk_type, label: "BHK" });
+  if (listing.baths) stats.push({ value: listing.baths, label: "BATHS" });
+  if (listing.area_sqft) stats.push({ value: `${listing.area_sqft} sft`, label: "AREA" });
 
-      <div className="container-x py-8 md:py-12 max-w-4xl">
-        {/* Gallery */}
-        {cur ? (
-          <div className="rounded-2xl overflow-hidden border border-border/70 bg-surface">
-            <div className="relative aspect-[16/10] bg-surface-elevated">
-              <img src={cur} alt={listing.property_title} className="w-full h-full object-cover" />
+  return (
+    <main className="min-h-screen bg-white text-black">
+      {/* Gallery */}
+      {cur && (
+        <div className="w-full bg-neutral-100">
+          <div className="mx-auto max-w-4xl">
+            <div className="relative aspect-[4/3] md:aspect-[16/10] bg-neutral-200">
+              <img
+                src={cur}
+                alt={listing.property_title}
+                className="w-full h-full object-cover"
+              />
               {images.length > 1 && (
                 <>
                   <button
                     onClick={() => setIdx((i) => (i - 1 + images.length) % images.length)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 shadow"
+                    aria-label="Previous image"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                   <button
                     onClick={() => setIdx((i) => (i + 1) % images.length)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 shadow"
+                    aria-label="Next image"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -105,9 +110,10 @@ function ListingPage() {
                       <button
                         key={i}
                         onClick={() => setIdx(i)}
+                        aria-label={`Go to image ${i + 1}`}
                         className={
                           "h-1.5 w-6 rounded-full " +
-                          (i === idx ? "bg-gold" : "bg-black/30")
+                          (i === idx ? "bg-gold" : "bg-black/25")
                         }
                       />
                     ))}
@@ -115,71 +121,125 @@ function ListingPage() {
                 </>
               )}
             </div>
-            {images.length > 1 && (
-              <div className="p-3 flex gap-2 overflow-x-auto">
-                {images.map((img, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setIdx(i)}
-                    className={
-                      "shrink-0 h-16 w-24 rounded overflow-hidden border-2 " +
-                      (i === idx ? "border-gold" : "border-transparent")
-                    }
-                  >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
-        ) : null}
+        </div>
+      )}
 
-        <div className="mt-8">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-            {listing.property_title}
-          </h2>
+      <div className="mx-auto max-w-3xl px-5 md:px-6 py-10 md:py-14">
+        {/* Title */}
+        <h1 className="font-serif text-4xl md:text-5xl leading-[1.1] tracking-tight">
+          {listing.property_title}
+        </h1>
 
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-            {listing.price && (
-              <div className="text-xl md:text-2xl font-bold text-gold-gradient">
-                {listing.price}
-              </div>
-            )}
-            {listing.location && (
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <MapPin className="h-4 w-4" /> {listing.location}
-              </div>
-            )}
-            {listing.bhk_type && (
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <Home className="h-4 w-4" /> {listing.bhk_type}
-              </div>
-            )}
-            {listing.area_sqft && (
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <Ruler className="h-4 w-4" /> {listing.area_sqft} sqft
-              </div>
-            )}
+        {/* Price */}
+        {listing.price && (
+          <div className="mt-5 text-2xl md:text-3xl font-semibold tracking-tight">
+            {listing.price}
           </div>
+        )}
 
-          <p className="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap">
-            {listing.description}
-          </p>
+        {/* Location */}
+        {listing.location && (
+          <div className="mt-2 text-sm text-neutral-500 uppercase tracking-wider">
+            {listing.location}
+          </div>
+        )}
 
+        {/* Divider */}
+        <div className="my-8 h-px bg-neutral-200" />
+
+        {/* Stats */}
+        {stats.length > 0 && (
+          <div
+            className="grid text-center"
+            style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}
+          >
+            {stats.map((s) => (
+              <div key={s.label} className="py-2">
+                <div className="text-3xl md:text-4xl font-semibold tracking-tight">
+                  {s.value}
+                </div>
+                <div className="mt-2 text-xs tracking-[0.2em] text-neutral-500">
+                  {s.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="my-8 h-px bg-neutral-200" />
+
+        {/* Enquire */}
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full text-center rounded-md bg-gold hover:opacity-90 transition-opacity text-white font-semibold tracking-[0.2em] uppercase py-5 text-sm md:text-base"
+        >
+          Enquire Now
+        </a>
+
+        {/* Overview */}
+        {(listing.overview || listing.description) && (
+          <section className="mt-14">
+            <h2 className="font-serif text-3xl md:text-4xl tracking-tight">
+              Overview
+            </h2>
+            <div className="mt-6 text-base md:text-lg text-neutral-700 leading-relaxed whitespace-pre-wrap">
+              {listing.overview || listing.description}
+            </div>
+          </section>
+        )}
+
+        {/* Amenities */}
+        {listing.amenities.length > 0 && (
+          <section className="mt-14">
+            <h2 className="font-serif text-3xl md:text-4xl tracking-tight">
+              Amenities
+            </h2>
+            <ul className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+              {listing.amenities.map((a, i) => (
+                <li key={i} className="flex items-start gap-3 text-base md:text-lg">
+                  <span className="mt-2.5 h-1.5 w-1.5 rounded-full bg-gold shrink-0" />
+                  <span>{a}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Video Tour */}
+        {listing.video_tour_url && (
+          <section className="mt-14">
+            <h2 className="font-serif text-3xl md:text-4xl tracking-tight">
+              Video Tour
+            </h2>
+            <a
+              href={listing.video_tour_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-block text-gold underline underline-offset-4 break-all"
+            >
+              {listing.video_tour_url}
+            </a>
+          </section>
+        )}
+
+        {/* Bottom CTA */}
+        <div className="mt-16">
           <a
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-whatsapp px-7 py-4 text-base font-semibold text-whatsapp-foreground hover:opacity-90 transition-opacity"
+            className="block w-full text-center rounded-md bg-gold hover:opacity-90 transition-opacity text-white font-semibold tracking-[0.2em] uppercase py-5 text-sm md:text-base"
           >
-            <MessageCircle className="h-5 w-5" />
-            Enquire on WhatsApp
+            Enquire Now
           </a>
         </div>
       </div>
 
-      <footer className="border-t border-border/60 mt-16 py-8">
-        <div className="container-x text-center text-xs text-muted-foreground">
+      <footer className="mt-8 bg-black text-white">
+        <div className="mx-auto max-w-3xl px-5 md:px-6 py-8 text-center text-xs text-white/70">
           © {new Date().getFullYear()} {listing.business_name}
         </div>
       </footer>
@@ -189,10 +249,10 @@ function ListingPage() {
 
 function UnavailableShell({ message }: { message: string }) {
   return (
-    <main className="min-h-screen flex items-center justify-center px-4">
+    <main className="min-h-screen flex items-center justify-center px-4 bg-white text-black">
       <div className="text-center max-w-md">
         <h1 className="text-2xl font-bold">{message}</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="mt-3 text-sm text-neutral-500">
           Please check with the agent or try a different link.
         </p>
       </div>
