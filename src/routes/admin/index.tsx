@@ -40,11 +40,7 @@ type Listing = {
   price: string | null;
   location: string | null;
   bhk_type: string | null;
-  baths: string | null;
   area_sqft: string | null;
-  overview: string;
-  amenities: string[];
-  video_tour_url: string | null;
   images: string[];
   whatsapp_number: string;
   slug: string;
@@ -588,13 +584,7 @@ function ListingForm({
   const [price, setPrice] = useState(initial?.price ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
   const [bhkType, setBhkType] = useState(initial?.bhk_type ?? "");
-  const [baths, setBaths] = useState(initial?.baths ?? "");
   const [areaSqft, setAreaSqft] = useState(initial?.area_sqft ?? "");
-  const [overview, setOverview] = useState(initial?.overview ?? "");
-  const [amenitiesText, setAmenitiesText] = useState(
-    (initial?.amenities ?? []).join("\n"),
-  );
-  const [videoTourUrl, setVideoTourUrl] = useState(initial?.video_tour_url ?? "");
   const [whatsappNumber, setWhatsappNumber] = useState(initial?.whatsapp_number ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(!!initial);
@@ -634,11 +624,6 @@ function ListingForm({
       return;
     }
     setSaving(true);
-    const amenities = amenitiesText
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const videoUrl = videoTourUrl.trim();
     const payload = {
       business_name: businessName,
       property_title: propertyTitle,
@@ -646,15 +631,7 @@ function ListingForm({
       price: price || null,
       location: location || null,
       bhk_type: bhkType || null,
-      baths: baths || null,
       area_sqft: areaSqft || null,
-      overview,
-      amenities,
-      video_tour_url: videoUrl
-        ? /^https?:\/\//i.test(videoUrl)
-          ? videoUrl
-          : `https://${videoUrl}`
-        : null,
       images,
       whatsapp_number: whatsappNumber,
       slug: slug.trim(),
@@ -700,28 +677,13 @@ function ListingForm({
         <Field label="Location">
           <input value={location} onChange={(e) => setLocation(e.target.value)} className={inputCls} />
         </Field>
-        <Field label="BHK">
-          <input value={bhkType} onChange={(e) => setBhkType(e.target.value)} className={inputCls} placeholder="2" />
-        </Field>
-        <Field label="Baths">
-          <input value={baths} onChange={(e) => setBaths(e.target.value)} className={inputCls} placeholder="2" />
+        <Field label="BHK Type">
+          <input value={bhkType} onChange={(e) => setBhkType(e.target.value)} className={inputCls} placeholder="3 BHK" />
         </Field>
         <Field label="Area (sqft)">
-          <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} placeholder="1,080" />
+          <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} />
         </Field>
       </div>
-
-      <Field label="Overview (shown under 'Overview' heading — supports line breaks)">
-        <textarea rows={6} value={overview} onChange={(e) => setOverview(e.target.value)} className={inputCls} placeholder="HIGHLIGHTS - SPECIFICATIONS - ULTRA DELUXE FLATS&#10;&#10;1) RERA APPROVED&#10;2) 1080sft | 2BHK | North" />
-      </Field>
-
-      <Field label="Amenities (one per line)">
-        <textarea rows={4} value={amenitiesText} onChange={(e) => setAmenitiesText(e.target.value)} className={inputCls} placeholder="EV Charging Points&#10;False Ceiling With Lights&#10;Fully Granite Furnishing" />
-      </Field>
-
-      <Field label="Video Tour URL (Instagram Reel, YouTube, etc.)">
-        <input value={videoTourUrl} onChange={(e) => setVideoTourUrl(e.target.value)} className={inputCls} placeholder="https://www.instagram.com/reel/..." />
-      </Field>
 
       <Field label="Client WhatsApp Number (with country code, digits only)">
         <input required value={whatsappNumber} onChange={(e) => setWhatsappNumber(e.target.value)} className={inputCls} placeholder="919876543210" />
