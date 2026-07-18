@@ -632,7 +632,7 @@ function ListingForm({
       business_name: businessName,
       property_title: propertyTitle,
       description,
-      overview: overview || null,
+      overview: overview || "",
       price: price || null,
       location: location || null,
       bhk_type: bhkType || null,
