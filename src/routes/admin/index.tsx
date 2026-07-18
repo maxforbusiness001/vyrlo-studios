@@ -40,7 +40,11 @@ type Listing = {
   price: string | null;
   location: string | null;
   bhk_type: string | null;
+  baths: string | null;
   area_sqft: string | null;
+  overview: string;
+  amenities: string[];
+  video_tour_url: string | null;
   images: string[];
   whatsapp_number: string;
   slug: string;
