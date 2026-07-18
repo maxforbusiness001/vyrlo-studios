@@ -588,7 +588,13 @@ function ListingForm({
   const [price, setPrice] = useState(initial?.price ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
   const [bhkType, setBhkType] = useState(initial?.bhk_type ?? "");
+  const [baths, setBaths] = useState(initial?.baths ?? "");
   const [areaSqft, setAreaSqft] = useState(initial?.area_sqft ?? "");
+  const [overview, setOverview] = useState(initial?.overview ?? "");
+  const [amenitiesText, setAmenitiesText] = useState(
+    (initial?.amenities ?? []).join("\n"),
+  );
+  const [videoTourUrl, setVideoTourUrl] = useState(initial?.video_tour_url ?? "");
   const [whatsappNumber, setWhatsappNumber] = useState(initial?.whatsapp_number ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(!!initial);
