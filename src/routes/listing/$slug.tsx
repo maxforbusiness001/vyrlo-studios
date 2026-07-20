@@ -140,44 +140,64 @@ function ListingPage() {
             {listing.property_title}
           </h2>
 
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+          {listing.location && (
+            <div className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
+              <MapPin className="h-4 w-4" /> {listing.location}
+            </div>
+          )}
+
+          {listing.description && (
+            <p className="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap">
+              {listing.description}
+            </p>
+          )}
+
+          {/* Premium detail card */}
+          <div className="mt-8 rounded-2xl border border-border/70 bg-surface p-6 md:p-8">
             {listing.price && (
-              <div className="text-xl md:text-2xl font-bold text-gold-gradient">
-                {listing.price}
-              </div>
+              <>
+                <div className="text-2xl md:text-3xl font-bold tracking-tight">
+                  {listing.price}
+                </div>
+                <div className="mt-6 h-px bg-border/70" />
+              </>
             )}
-            {listing.location && (
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <MapPin className="h-4 w-4" /> {listing.location}
-              </div>
+
+            {(listing.bhk_type || listing.baths || listing.area_sqft) && (
+              <>
+                <div className="grid grid-cols-3 py-6 divide-x divide-border/70">
+                  {[
+                    { value: listing.bhk_type, label: "BHK" },
+                    { value: listing.baths, label: "BATHS" },
+                    { value: listing.area_sqft ? `${listing.area_sqft} sft` : null, label: "AREA" },
+                  ].map((s, i) => (
+                    <div key={i} className="flex flex-col items-center justify-center px-2 text-center">
+                      <div className="text-xl md:text-2xl font-bold text-foreground">
+                        {s.value || "—"}
+                      </div>
+                      <div className="mt-1 text-[11px] tracking-[0.15em] text-muted-foreground">
+                        {s.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="h-px bg-border/70" />
+              </>
             )}
-            {listing.bhk_type && (
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <Home className="h-4 w-4" /> {listing.bhk_type}
-              </div>
-            )}
-            {listing.area_sqft && (
-              <div className="flex items-center gap-1.5 text-muted-foreground">
-                <Ruler className="h-4 w-4" /> {listing.area_sqft} sqft
-              </div>
-            )}
+
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 flex w-full items-center justify-center rounded-md bg-gold px-6 py-4 text-sm font-semibold tracking-[0.2em] text-background hover:opacity-90 transition-opacity"
+            >
+              <MessageCircle className="h-4 w-4 mr-2" />
+              ENQUIRE NOW
+            </a>
           </div>
-
-          <p className="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap">
-            {listing.description}
-          </p>
-
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-whatsapp px-7 py-4 text-base font-semibold text-whatsapp-foreground hover:opacity-90 transition-opacity"
-          >
-            <MessageCircle className="h-5 w-5" />
-            Enquire on WhatsApp
-          </a>
         </div>
       </div>
+
 
       <footer className="border-t border-border/60 mt-16 py-8">
         <div className="container-x text-center text-xs text-muted-foreground">
