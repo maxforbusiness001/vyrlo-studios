@@ -633,6 +633,7 @@ function ListingForm({
       price: price || null,
       location: location || null,
       bhk_type: bhkType || null,
+      baths: baths || null,
       area_sqft: areaSqft || null,
       images,
       whatsapp_number: whatsappNumber,
