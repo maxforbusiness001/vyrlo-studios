@@ -12,6 +12,7 @@ type Listing = {
   price: string | null;
   location: string | null;
   bhk_type: string | null;
+  baths: string | null;
   area_sqft: string | null;
   images: string[];
   whatsapp_number: string;
