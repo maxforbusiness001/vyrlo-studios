@@ -683,8 +683,11 @@ function ListingForm({
         <Field label="BHK Type">
           <input value={bhkType} onChange={(e) => setBhkType(e.target.value)} className={inputCls} placeholder="3 BHK" />
         </Field>
+        <Field label="Baths">
+          <input value={baths} onChange={(e) => setBaths(e.target.value)} className={inputCls} placeholder="2" />
+        </Field>
         <Field label="Area (sqft)">
-          <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} />
+          <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} placeholder="1080" />
         </Field>
       </div>
 
