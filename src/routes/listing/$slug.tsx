@@ -55,6 +55,7 @@ export const Route = createFileRoute("/listing/$slug")({
 function ListingPage() {
   const { listing } = Route.useLoaderData();
   const [idx, setIdx] = useState(0);
+  const [lightbox, setLightbox] = useState(false);
 
   if (!listing.is_active) {
     return <UnavailableShell message="This listing is no longer available." />;
