@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { MessageCircle, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
+import { MessageCircle, MapPin, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { waLink } from "@/lib/wa";
 
 type Listing = {
@@ -55,6 +55,26 @@ export const Route = createFileRoute("/listing/$slug")({
 function ListingPage() {
   const { listing } = Route.useLoaderData();
   const [idx, setIdx] = useState(0);
+  const [lightbox, setLightbox] = useState(false);
+
+  const images: string[] = Array.isArray(listing.images) && listing.images.length ? listing.images : [];
+  const cur = images[idx];
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(false);
+      if (e.key === "ArrowLeft") setIdx((i) => (i - 1 + images.length) % images.length);
+      if (e.key === "ArrowRight") setIdx((i) => (i + 1) % images.length);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [lightbox, images.length]);
 
   if (!listing.is_active) {
     return <UnavailableShell message="This listing is no longer available." />;
@@ -64,9 +84,6 @@ function ListingPage() {
     listing.whatsapp_number,
     `Hi, I'm interested in ${listing.property_title}`,
   );
-
-  const images: string[] = listing.images.length ? listing.images : [];
-  const cur = images[idx];
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -86,18 +103,25 @@ function ListingPage() {
         {cur ? (
           <div className="rounded-2xl overflow-hidden border border-border/70 bg-surface">
             <div className="relative aspect-[16/10] bg-surface-elevated">
-              <img src={cur} alt={listing.property_title} className="w-full h-full object-cover" />
+              <button
+                type="button"
+                onClick={() => setLightbox(true)}
+                className="absolute inset-0 w-full h-full cursor-zoom-in"
+                aria-label="View full screen"
+              >
+                <img src={cur} alt={listing.property_title} className="w-full h-full object-cover" />
+              </button>
               {images.length > 1 && (
                 <>
                   <button
-                    onClick={() => setIdx((i) => (i - 1 + images.length) % images.length)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur"
+                    onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + images.length) % images.length); }}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur z-10"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                   <button
-                    onClick={() => setIdx((i) => (i + 1) % images.length)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur"
+                    onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % images.length); }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur z-10"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -204,6 +228,48 @@ function ListingPage() {
           © {new Date().getFullYear()} {listing.business_name}
         </div>
       </footer>
+
+      {lightbox && cur && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
+          onClick={() => setLightbox(false)}
+        >
+          <button
+            onClick={(e) => { e.stopPropagation(); setLightbox(false); }}
+            className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white z-10"
+            aria-label="Close"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          {images.length > 1 && (
+            <>
+              <button
+                onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + images.length) % images.length); }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white z-10"
+                aria-label="Previous"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % images.length); }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white z-10"
+                aria-label="Next"
+              >
+                <ChevronRight className="h-6 w-6" />
+              </button>
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/80 text-sm tabular-nums">
+                {idx + 1} / {images.length}
+              </div>
+            </>
+          )}
+          <img
+            src={cur}
+            alt={listing.property_title}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-[95vw] max-h-[90vh] object-contain"
+          />
+        </div>
+      )}
     </main>
   );
 }

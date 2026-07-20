@@ -40,6 +40,7 @@ type Listing = {
   price: string | null;
   location: string | null;
   bhk_type: string | null;
+  baths: string | null;
   area_sqft: string | null;
   images: string[];
   whatsapp_number: string;
@@ -584,6 +585,7 @@ function ListingForm({
   const [price, setPrice] = useState(initial?.price ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
   const [bhkType, setBhkType] = useState(initial?.bhk_type ?? "");
+  const [baths, setBaths] = useState(initial?.baths ?? "");
   const [areaSqft, setAreaSqft] = useState(initial?.area_sqft ?? "");
   const [whatsappNumber, setWhatsappNumber] = useState(initial?.whatsapp_number ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
@@ -631,6 +633,7 @@ function ListingForm({
       price: price || null,
       location: location || null,
       bhk_type: bhkType || null,
+      baths: baths || null,
       area_sqft: areaSqft || null,
       images,
       whatsapp_number: whatsappNumber,
@@ -680,8 +683,11 @@ function ListingForm({
         <Field label="BHK Type">
           <input value={bhkType} onChange={(e) => setBhkType(e.target.value)} className={inputCls} placeholder="3 BHK" />
         </Field>
+        <Field label="Baths">
+          <input value={baths} onChange={(e) => setBaths(e.target.value)} className={inputCls} placeholder="2" />
+        </Field>
         <Field label="Area (sqft)">
-          <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} />
+          <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} placeholder="1080" />
         </Field>
       </div>
 
