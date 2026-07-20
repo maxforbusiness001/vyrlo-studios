@@ -16,9 +16,7 @@ export type Database = {
     Tables: {
       listings: {
         Row: {
-          amenities: Json
           area_sqft: string | null
-          baths: string | null
           bhk_type: string | null
           business_name: string
           created_at: string
@@ -27,17 +25,13 @@ export type Database = {
           images: Json
           is_active: boolean
           location: string | null
-          overview: string
           price: string | null
           property_title: string
           slug: string
-          video_tour_url: string | null
           whatsapp_number: string
         }
         Insert: {
-          amenities?: Json
           area_sqft?: string | null
-          baths?: string | null
           bhk_type?: string | null
           business_name: string
           created_at?: string
@@ -46,17 +40,13 @@ export type Database = {
           images?: Json
           is_active?: boolean
           location?: string | null
-          overview?: string
           price?: string | null
           property_title: string
           slug: string
-          video_tour_url?: string | null
           whatsapp_number: string
         }
         Update: {
-          amenities?: Json
           area_sqft?: string | null
-          baths?: string | null
           bhk_type?: string | null
           business_name?: string
           created_at?: string
@@ -65,11 +55,9 @@ export type Database = {
           images?: Json
           is_active?: boolean
           location?: string | null
-          overview?: string
           price?: string | null
           property_title?: string
           slug?: string
-          video_tour_url?: string | null
           whatsapp_number?: string
         }
         Relationships: []
