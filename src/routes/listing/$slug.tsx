@@ -57,6 +57,25 @@ function ListingPage() {
   const [idx, setIdx] = useState(0);
   const [lightbox, setLightbox] = useState(false);
 
+  const images: string[] = Array.isArray(listing.images) && listing.images.length ? listing.images : [];
+  const cur = images[idx];
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(false);
+      if (e.key === "ArrowLeft") setIdx((i) => (i - 1 + images.length) % images.length);
+      if (e.key === "ArrowRight") setIdx((i) => (i + 1) % images.length);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [lightbox, images.length]);
+
   if (!listing.is_active) {
     return <UnavailableShell message="This listing is no longer available." />;
   }
@@ -65,9 +84,6 @@ function ListingPage() {
     listing.whatsapp_number,
     `Hi, I'm interested in ${listing.property_title}`,
   );
-
-  const images: string[] = listing.images.length ? listing.images : [];
-  const cur = images[idx];
 
   return (
     <main className="min-h-screen bg-background text-foreground">
