@@ -87,18 +87,25 @@ function ListingPage() {
         {cur ? (
           <div className="rounded-2xl overflow-hidden border border-border/70 bg-surface">
             <div className="relative aspect-[16/10] bg-surface-elevated">
-              <img src={cur} alt={listing.property_title} className="w-full h-full object-cover" />
+              <button
+                type="button"
+                onClick={() => setLightbox(true)}
+                className="absolute inset-0 w-full h-full cursor-zoom-in"
+                aria-label="View full screen"
+              >
+                <img src={cur} alt={listing.property_title} className="w-full h-full object-cover" />
+              </button>
               {images.length > 1 && (
                 <>
                   <button
-                    onClick={() => setIdx((i) => (i - 1 + images.length) % images.length)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur"
+                    onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + images.length) % images.length); }}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur z-10"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                   <button
-                    onClick={() => setIdx((i) => (i + 1) % images.length)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur"
+                    onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % images.length); }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur z-10"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
