@@ -27,6 +27,8 @@ export type Database = {
           images: Json
           is_active: boolean
           location: string | null
+          location_link: string | null
+          nearby_landmarks: Json
           overview: string
           price: string | null
           property_title: string
@@ -46,6 +48,8 @@ export type Database = {
           images?: Json
           is_active?: boolean
           location?: string | null
+          location_link?: string | null
+          nearby_landmarks?: Json
           overview?: string
           price?: string | null
           property_title: string
@@ -65,6 +69,8 @@ export type Database = {
           images?: Json
           is_active?: boolean
           location?: string | null
+          location_link?: string | null
+          nearby_landmarks?: Json
           overview?: string
           price?: string | null
           property_title?: string

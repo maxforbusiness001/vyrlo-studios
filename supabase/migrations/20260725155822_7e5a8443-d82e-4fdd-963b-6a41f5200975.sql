@@ -1,0 +1,1 @@
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS location_link text; ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS nearby_landmarks jsonb NOT NULL DEFAULT '[]'::jsonb;
