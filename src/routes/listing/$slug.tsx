@@ -184,7 +184,7 @@ function ListingPage() {
                 <div className="flex items-baseline gap-2">
                   <span className="text-2xl md:text-3xl font-bold text-gold leading-none">₹</span>
                   <span className="text-2xl md:text-3xl font-bold tracking-tight">
-                    {listing.price}
+                    {formatIndianPrice(listing.price)}
                   </span>
                 </div>
                 <div className="mt-6 h-px bg-border/70" />
