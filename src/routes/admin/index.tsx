@@ -881,4 +881,3 @@ function StringListField({
     </Field>
   );
 }
-}
