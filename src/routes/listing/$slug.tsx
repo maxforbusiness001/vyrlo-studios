@@ -251,7 +251,7 @@ function ListingPage() {
               {listing.amenities.length > 0 && (
                 <InfoSection title="Amenities">
                   <div className="flex flex-wrap gap-2">
-                    {listing.amenities.map((a, i) => (
+                    {listing.amenities.map((a: string, i: number) => (
                       <span
                         key={i}
                         className="inline-flex items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-sm text-foreground"
