@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { MessageCircle, MapPin, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { waLink } from "@/lib/wa";
+import { formatIndianPrice } from "@/lib/utils";
 
 type Listing = {
   id: string;
