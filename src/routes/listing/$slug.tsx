@@ -229,8 +229,60 @@ function ListingPage() {
               ENQUIRE NOW
             </a>
           </div>
+
+          {(listing.location_link ||
+            listing.amenities.length > 0 ||
+            listing.nearby_landmarks.length > 0) && (
+            <div className="mt-8 grid gap-6">
+              {listing.location_link && (
+                <InfoSection title="Location">
+                  <a
+                    href={listing.location_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-gold hover:underline break-all"
+                  >
+                    <MapPin className="h-4 w-4 shrink-0" />
+                    <span className="text-sm">{listing.location_link}</span>
+                  </a>
+                </InfoSection>
+              )}
+
+              {listing.amenities.length > 0 && (
+                <InfoSection title="Amenities">
+                  <div className="flex flex-wrap gap-2">
+                    {listing.amenities.map((a, i) => (
+                      <span
+                        key={i}
+                        className="inline-flex items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-sm text-foreground"
+                      >
+                        {a}
+                      </span>
+                    ))}
+                  </div>
+                </InfoSection>
+              )}
+
+              {listing.nearby_landmarks.length > 0 && (
+                <InfoSection title="Nearby Landmarks">
+                  <ul className="grid gap-2 sm:grid-cols-2">
+                    {listing.nearby_landmarks.map((n, i) => (
+                      <li
+                        key={i}
+                        className="flex items-center gap-2 rounded-lg border border-border/70 bg-surface px-3 py-2 text-sm"
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                        {n}
+                      </li>
+                    ))}
+                  </ul>
+                </InfoSection>
+              )}
+            </div>
+          )}
         </div>
       </div>
+
 
 
       <footer className="border-t border-border/60 mt-16 py-8">
