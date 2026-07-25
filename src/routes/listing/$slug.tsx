@@ -266,7 +266,7 @@ function ListingPage() {
               {listing.nearby_landmarks.length > 0 && (
                 <InfoSection title="Nearby Landmarks">
                   <ul className="grid gap-2 sm:grid-cols-2">
-                    {listing.nearby_landmarks.map((n, i) => (
+                    {listing.nearby_landmarks.map((n: string, i: number) => (
                       <li
                         key={i}
                         className="flex items-center gap-2 rounded-lg border border-border/70 bg-surface px-3 py-2 text-sm"
