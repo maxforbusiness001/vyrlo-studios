@@ -587,6 +587,13 @@ function ListingForm({
   const [description, setDescription] = useState(initial?.description ?? "");
   const [price, setPrice] = useState(initial?.price ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
+  const [locationLink, setLocationLink] = useState(initial?.location_link ?? "");
+  const [amenities, setAmenities] = useState<string[]>(
+    Array.isArray(initial?.amenities) ? initial!.amenities : [],
+  );
+  const [nearbyLandmarks, setNearbyLandmarks] = useState<string[]>(
+    Array.isArray(initial?.nearby_landmarks) ? initial!.nearby_landmarks : [],
+  );
   const [bhkType, setBhkType] = useState(initial?.bhk_type ?? "");
   const [baths, setBaths] = useState(initial?.baths ?? "");
   const [areaSqft, setAreaSqft] = useState(initial?.area_sqft ?? "");
