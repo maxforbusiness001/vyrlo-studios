@@ -709,6 +709,31 @@ function ListingForm({
         </Field>
       </div>
 
+      <Field label="Location Link (Google Maps URL)">
+        <input
+          type="text"
+          inputMode="url"
+          value={locationLink}
+          onChange={(e) => setLocationLink(e.target.value)}
+          className={inputCls}
+          placeholder="https://maps.google.com/…"
+        />
+      </Field>
+
+      <StringListField
+        label="Amenities"
+        placeholder="e.g. Airport, Mall, Gym"
+        values={amenities}
+        onChange={setAmenities}
+      />
+
+      <StringListField
+        label="Nearby Landmarks"
+        placeholder="e.g. City Hospital, Central Park"
+        values={nearbyLandmarks}
+        onChange={setNearbyLandmarks}
+      />
+
       <Field label="Client WhatsApp Number (with country code, digits only)">
         <input required value={whatsappNumber} onChange={(e) => setWhatsappNumber(e.target.value)} className={inputCls} placeholder="919876543210" />
       </Field>
