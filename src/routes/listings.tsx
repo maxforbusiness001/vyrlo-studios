@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { MapPin, Home, ArrowRight, ArrowLeft } from "lucide-react";
+import { formatIndianPrice } from "@/lib/utils";
 
 type Listing = {
   id: string;
@@ -101,7 +102,7 @@ function ListingsPage() {
                   <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
                     {l.price && (
                       <span className="text-gold-gradient font-semibold text-sm">
-                        ₹ {l.price}
+                        ₹ {formatIndianPrice(l.price)}
                       </span>
                     )}
                     {l.location && (
