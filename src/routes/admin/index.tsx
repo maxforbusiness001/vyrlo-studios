@@ -636,12 +636,20 @@ function ListingForm({
       return;
     }
     setSaving(true);
+    const normalizeUrl = (v: string) => {
+      const t = v.trim();
+      if (!t) return null;
+      return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+    };
     const payload = {
       business_name: businessName,
       property_title: propertyTitle,
       description,
       price: price || null,
       location: location || null,
+      location_link: normalizeUrl(locationLink),
+      amenities: amenities.map((a) => a.trim()).filter(Boolean),
+      nearby_landmarks: nearbyLandmarks.map((a) => a.trim()).filter(Boolean),
       bhk_type: bhkType || null,
       baths: baths || null,
       area_sqft: areaSqft || null,
