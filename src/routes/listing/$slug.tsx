@@ -33,11 +33,14 @@ export const Route = createFileRoute("/listing/$slug")({
       .maybeSingle();
     if (error) throw error;
     if (!data) throw notFound();
+    const raw = data as Record<string, unknown>;
+    const asArray = (v: unknown): string[] =>
+      Array.isArray(v) ? (v as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const listing: Listing = {
       ...(data as unknown as Listing),
-      images: Array.isArray((data as { images: unknown }).images)
-        ? ((data as { images: unknown }).images as string[])
-        : [],
+      images: asArray(raw.images),
+      amenities: asArray(raw.amenities),
+      nearby_landmarks: asArray(raw.nearby_landmarks),
     };
     return { listing };
   },
