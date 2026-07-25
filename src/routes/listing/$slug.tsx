@@ -336,6 +336,18 @@ function ListingPage() {
   );
 }
 
+function InfoSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h3 className="text-lg md:text-xl font-bold tracking-tight text-foreground">
+        {title}
+      </h3>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+
 function UnavailableShell({ message }: { message: string }) {
   return (
     <main className="min-h-screen flex items-center justify-center px-4">
