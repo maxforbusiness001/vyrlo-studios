@@ -39,6 +39,9 @@ type Listing = {
   description: string;
   price: string | null;
   location: string | null;
+  location_link: string | null;
+  amenities: string[];
+  nearby_landmarks: string[];
   bhk_type: string | null;
   baths: string | null;
   area_sqft: string | null;
@@ -584,6 +587,13 @@ function ListingForm({
   const [description, setDescription] = useState(initial?.description ?? "");
   const [price, setPrice] = useState(initial?.price ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
+  const [locationLink, setLocationLink] = useState(initial?.location_link ?? "");
+  const [amenities, setAmenities] = useState<string[]>(
+    Array.isArray(initial?.amenities) ? initial!.amenities : [],
+  );
+  const [nearbyLandmarks, setNearbyLandmarks] = useState<string[]>(
+    Array.isArray(initial?.nearby_landmarks) ? initial!.nearby_landmarks : [],
+  );
   const [bhkType, setBhkType] = useState(initial?.bhk_type ?? "");
   const [baths, setBaths] = useState(initial?.baths ?? "");
   const [areaSqft, setAreaSqft] = useState(initial?.area_sqft ?? "");
@@ -626,12 +636,20 @@ function ListingForm({
       return;
     }
     setSaving(true);
+    const normalizeUrl = (v: string) => {
+      const t = v.trim();
+      if (!t) return null;
+      return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+    };
     const payload = {
       business_name: businessName,
       property_title: propertyTitle,
       description,
       price: price || null,
       location: location || null,
+      location_link: normalizeUrl(locationLink),
+      amenities: amenities.map((a) => a.trim()).filter(Boolean),
+      nearby_landmarks: nearbyLandmarks.map((a) => a.trim()).filter(Boolean),
       bhk_type: bhkType || null,
       baths: baths || null,
       area_sqft: areaSqft || null,
@@ -690,6 +708,31 @@ function ListingForm({
           <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} placeholder="1080" />
         </Field>
       </div>
+
+      <Field label="Location Link (Google Maps URL)">
+        <input
+          type="text"
+          inputMode="url"
+          value={locationLink}
+          onChange={(e) => setLocationLink(e.target.value)}
+          className={inputCls}
+          placeholder="https://maps.google.com/…"
+        />
+      </Field>
+
+      <StringListField
+        label="Amenities"
+        placeholder="e.g. Airport, Mall, Gym"
+        values={amenities}
+        onChange={setAmenities}
+      />
+
+      <StringListField
+        label="Nearby Landmarks"
+        placeholder="e.g. City Hospital, Central Park"
+        values={nearbyLandmarks}
+        onChange={setNearbyLandmarks}
+      />
 
       <Field label="Client WhatsApp Number (with country code, digits only)">
         <input required value={whatsappNumber} onChange={(e) => setWhatsappNumber(e.target.value)} className={inputCls} placeholder="919876543210" />
@@ -766,5 +809,75 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <label className="text-xs font-medium text-muted-foreground">{label}</label>
       <div className="mt-1">{children}</div>
     </div>
+  );
+}
+
+function StringListField({
+  label,
+  placeholder,
+  values,
+  onChange,
+}: {
+  label: string;
+  placeholder?: string;
+  values: string[];
+  onChange: (v: string[]) => void;
+}) {
+  const [draft, setDraft] = useState("");
+
+  function add() {
+    const t = draft.trim();
+    if (!t) return;
+    onChange([...values, t]);
+    setDraft("");
+  }
+  function remove(i: number) {
+    onChange(values.filter((_, idx) => idx !== i));
+  }
+
+  return (
+    <Field label={label}>
+      <div className="flex gap-2">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add();
+            }
+          }}
+          className={inputCls}
+          placeholder={placeholder}
+        />
+        <button
+          type="button"
+          onClick={add}
+          className="shrink-0 px-3 py-2 text-sm rounded-lg border border-border hover:bg-surface-elevated inline-flex items-center gap-1"
+        >
+          <Plus className="h-4 w-4" /> Add
+        </button>
+      </div>
+      {values.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {values.map((v, i) => (
+            <span
+              key={i}
+              className="inline-flex items-center gap-1 rounded-full bg-surface-elevated border border-border px-2.5 py-1 text-xs"
+            >
+              {v}
+              <button
+                type="button"
+                onClick={() => remove(i)}
+                className="text-muted-foreground hover:text-destructive"
+                aria-label={`Remove ${v}`}
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+    </Field>
   );
 }

@@ -12,6 +12,9 @@ type Listing = {
   description: string;
   price: string | null;
   location: string | null;
+  location_link: string | null;
+  amenities: string[];
+  nearby_landmarks: string[];
   bhk_type: string | null;
   baths: string | null;
   area_sqft: string | null;
@@ -30,11 +33,14 @@ export const Route = createFileRoute("/listing/$slug")({
       .maybeSingle();
     if (error) throw error;
     if (!data) throw notFound();
+    const raw = data as Record<string, unknown>;
+    const asArray = (v: unknown): string[] =>
+      Array.isArray(v) ? (v as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const listing: Listing = {
       ...(data as unknown as Listing),
-      images: Array.isArray((data as { images: unknown }).images)
-        ? ((data as { images: unknown }).images as string[])
-        : [],
+      images: asArray(raw.images),
+      amenities: asArray(raw.amenities),
+      nearby_landmarks: asArray(raw.nearby_landmarks),
     };
     return { listing };
   },
@@ -223,8 +229,60 @@ function ListingPage() {
               ENQUIRE NOW
             </a>
           </div>
+
+          {(listing.location_link ||
+            listing.amenities.length > 0 ||
+            listing.nearby_landmarks.length > 0) && (
+            <div className="mt-8 grid gap-6">
+              {listing.location_link && (
+                <InfoSection title="Location">
+                  <a
+                    href={listing.location_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-gold hover:underline break-all"
+                  >
+                    <MapPin className="h-4 w-4 shrink-0" />
+                    <span className="text-sm">{listing.location_link}</span>
+                  </a>
+                </InfoSection>
+              )}
+
+              {listing.amenities.length > 0 && (
+                <InfoSection title="Amenities">
+                  <div className="flex flex-wrap gap-2">
+                    {listing.amenities.map((a: string, i: number) => (
+                      <span
+                        key={i}
+                        className="inline-flex items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-sm text-foreground"
+                      >
+                        {a}
+                      </span>
+                    ))}
+                  </div>
+                </InfoSection>
+              )}
+
+              {listing.nearby_landmarks.length > 0 && (
+                <InfoSection title="Nearby Landmarks">
+                  <ul className="grid gap-2 sm:grid-cols-2">
+                    {listing.nearby_landmarks.map((n: string, i: number) => (
+                      <li
+                        key={i}
+                        className="flex items-center gap-2 rounded-lg border border-border/70 bg-surface px-3 py-2 text-sm"
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                        {n}
+                      </li>
+                    ))}
+                  </ul>
+                </InfoSection>
+              )}
+            </div>
+          )}
         </div>
       </div>
+
 
 
       <footer className="border-t border-border/60 mt-16 py-8">
@@ -277,6 +335,18 @@ function ListingPage() {
     </main>
   );
 }
+
+function InfoSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h3 className="text-lg md:text-xl font-bold tracking-tight text-foreground">
+        {title}
+      </h3>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
 
 function UnavailableShell({ message }: { message: string }) {
   return (
