@@ -78,14 +78,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Vyrlo Studios — Websites That Bring You Customers" },
+      { title: "Vyrlo Studios" },
       {
         name: "description",
         content:
           "Vyrlo Studios builds custom websites for local businesses and instant WhatsApp landing pages for real estate agents.",
       },
       { name: "author", content: "Vyrlo Studios" },
-      { property: "og:title", content: "Vyrlo Studios — Websites That Bring You Customers" },
+      { property: "og:title", content: "Vyrlo Studios" },
       {
         property: "og:description",
         content:
@@ -105,7 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
