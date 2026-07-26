@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { MessageCircle, MapPin, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { MessageCircle, MapPin, ChevronLeft, ChevronRight, X, Check } from "lucide-react";
 import { waLink } from "@/lib/wa";
 import { formatIndianPrice } from "@/lib/utils";
 
@@ -250,12 +250,13 @@ function ListingPage() {
 
               {listing.amenities.length > 0 && (
                 <InfoSection title="Amenities">
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2.5">
                     {listing.amenities.map((a: string, i: number) => (
                       <span
                         key={i}
-                        className="inline-flex items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-sm text-foreground"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1.5 text-sm font-medium text-foreground shadow-sm"
                       >
+                        <Check className="h-3.5 w-3.5 text-gold shrink-0" />
                         {a}
                       </span>
                     ))}
