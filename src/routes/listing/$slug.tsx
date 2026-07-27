@@ -116,7 +116,7 @@ function ListingPage() {
                 className="absolute inset-0 w-full h-full cursor-zoom-in"
                 aria-label="View full screen"
               >
-                <img src={cur} alt={listing.property_title} className="w-full h-full object-cover" />
+                <img src={cur} alt={listing.property_title} fetchpriority="high" decoding="async" className="w-full h-full object-cover" />
               </button>
               {images.length > 1 && (
                 <>
@@ -158,7 +158,7 @@ function ListingPage() {
                       (i === idx ? "border-gold" : "border-transparent")
                     }
                   >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
