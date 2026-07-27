@@ -23,6 +23,11 @@ import heroBg from "@/assets/hero-bg.png.asset.json";
 
 export const Route = createFileRoute("/")({
   component: Landing,
+  head: () => ({
+    links: [
+      { rel: "preload", as: "image", href: heroBg.url, fetchpriority: "high" },
+    ],
+  }),
 });
 
 type PortfolioProject = {
@@ -47,9 +52,17 @@ function Landing() {
   };
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 20);
+        ticking = false;
+      });
+    };
     onScroll();
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -395,7 +408,7 @@ function Landing() {
       <footer className="border-t border-border/60 py-10">
         <div className="container-x flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-center gap-2.5">
-            <img src={VYRLO_LOGO_URL} alt="Vyrlo Studios" className="h-8 w-8 rounded" />
+            <img src={VYRLO_LOGO_URL} alt="Vyrlo Studios" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 rounded" />
             <div>
               <div className="font-bold tracking-tight">Vyrlo Studios</div>
               <div className="text-xs text-muted-foreground">
@@ -487,6 +500,8 @@ function ProjectCard({ project }: { project: PortfolioProject }) {
           <img
             src={project.image_url}
             alt={project.title}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
