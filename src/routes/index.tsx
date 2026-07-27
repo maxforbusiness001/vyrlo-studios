@@ -23,6 +23,11 @@ import heroBg from "@/assets/hero-bg.png.asset.json";
 
 export const Route = createFileRoute("/")({
   component: Landing,
+  head: () => ({
+    links: [
+      { rel: "preload", as: "image", href: heroBg.url, fetchpriority: "high" },
+    ],
+  }),
 });
 
 type PortfolioProject = {
