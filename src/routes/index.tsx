@@ -408,7 +408,7 @@ function Landing() {
       <footer className="border-t border-border/60 py-10">
         <div className="container-x flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-center gap-2.5">
-            <img src={VYRLO_LOGO_URL} alt="Vyrlo Studios" className="h-8 w-8 rounded" />
+            <img src={VYRLO_LOGO_URL} alt="Vyrlo Studios" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 rounded" />
             <div>
               <div className="font-bold tracking-tight">Vyrlo Studios</div>
               <div className="text-xs text-muted-foreground">
