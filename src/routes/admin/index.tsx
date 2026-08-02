@@ -660,6 +660,7 @@ function ListingForm({
       bhk_type: bhkType || null,
       baths: baths || null,
       area_sqft: areaSqft || null,
+      price_per_sqft: pricePerSqft || null,
       images,
       whatsapp_number: whatsappNumber,
       slug: slug.trim(),
