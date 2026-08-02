@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { MessageCircle, MapPin, ChevronLeft, ChevronRight, X, Check } from "lucide-react";
+import { MessageCircle, MapPin, ChevronLeft, ChevronRight, ChevronDown, X, Check } from "lucide-react";
 import { waLink } from "@/lib/wa";
 import { formatIndianPrice } from "@/lib/utils";
 
