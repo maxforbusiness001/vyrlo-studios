@@ -46,6 +46,7 @@ type Listing = {
   bhk_type: string | null;
   baths: string | null;
   area_sqft: string | null;
+  price_per_sqft: string | null;
   images: string[];
   whatsapp_number: string;
   slug: string;
@@ -601,6 +602,7 @@ function ListingForm({
   const [bhkType, setBhkType] = useState(initial?.bhk_type ?? "");
   const [baths, setBaths] = useState(initial?.baths ?? "");
   const [areaSqft, setAreaSqft] = useState(initial?.area_sqft ?? "");
+  const [pricePerSqft, setPricePerSqft] = useState(initial?.price_per_sqft ?? "");
   const [whatsappNumber, setWhatsappNumber] = useState(initial?.whatsapp_number ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(!!initial);
@@ -658,6 +660,7 @@ function ListingForm({
       bhk_type: bhkType || null,
       baths: baths || null,
       area_sqft: areaSqft || null,
+      price_per_sqft: pricePerSqft || null,
       images,
       whatsapp_number: whatsappNumber,
       slug: slug.trim(),
@@ -711,6 +714,9 @@ function ListingForm({
         </Field>
         <Field label="Area (sqft)">
           <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} placeholder="1080" />
+        </Field>
+        <Field label="Price per Sq. Ft.">
+          <input value={pricePerSqft} onChange={(e) => setPricePerSqft(e.target.value)} className={inputCls} placeholder="5882" />
         </Field>
       </div>
 
