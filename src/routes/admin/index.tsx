@@ -594,6 +594,9 @@ function ListingForm({
   const [nearbyLandmarks, setNearbyLandmarks] = useState<string[]>(
     Array.isArray(initial?.nearby_landmarks) ? initial!.nearby_landmarks : [],
   );
+  const [highlights, setHighlights] = useState<string[]>(
+    Array.isArray(initial?.highlights) ? initial!.highlights : [],
+  );
   const [bhkType, setBhkType] = useState(initial?.bhk_type ?? "");
   const [baths, setBaths] = useState(initial?.baths ?? "");
   const [areaSqft, setAreaSqft] = useState(initial?.area_sqft ?? "");
