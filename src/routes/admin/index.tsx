@@ -654,6 +654,7 @@ function ListingForm({
       location_link: normalizeUrl(locationLink),
       amenities: amenities.map((a) => a.trim()).filter(Boolean),
       nearby_landmarks: nearbyLandmarks.map((a) => a.trim()).filter(Boolean),
+      highlights: highlights.map((a) => a.trim()).filter(Boolean),
       bhk_type: bhkType || null,
       baths: baths || null,
       area_sqft: areaSqft || null,
