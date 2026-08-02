@@ -178,9 +178,7 @@ function ListingPage() {
           )}
 
           {listing.description && (
-            <p className="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap">
-              {listing.description}
-            </p>
+            <ExpandableDescription text={listing.description} />
           )}
 
           {/* Premium detail card */}
