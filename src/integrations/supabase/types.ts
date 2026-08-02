@@ -32,6 +32,7 @@ export type Database = {
           nearby_landmarks: Json
           overview: string
           price: string | null
+          price_per_sqft: string | null
           property_title: string
           slug: string
           video_tour_url: string | null
@@ -54,6 +55,7 @@ export type Database = {
           nearby_landmarks?: Json
           overview?: string
           price?: string | null
+          price_per_sqft?: string | null
           property_title: string
           slug: string
           video_tour_url?: string | null
@@ -76,6 +78,7 @@ export type Database = {
           nearby_landmarks?: Json
           overview?: string
           price?: string | null
+          price_per_sqft?: string | null
           property_title?: string
           slug?: string
           video_tour_url?: string | null
