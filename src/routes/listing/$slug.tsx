@@ -14,6 +14,7 @@ type Listing = {
   location: string | null;
   location_link: string | null;
   amenities: string[];
+  highlights: string[];
   nearby_landmarks: string[];
   bhk_type: string | null;
   baths: string | null;
@@ -41,6 +42,7 @@ export const Route = createFileRoute("/listing/$slug")({
       images: asArray(raw.images),
       amenities: asArray(raw.amenities),
       nearby_landmarks: asArray(raw.nearby_landmarks),
+      highlights: asArray(raw.highlights),
     };
     return { listing };
   },
@@ -227,6 +229,24 @@ function ListingPage() {
               ENQUIRE NOW
             </a>
           </div>
+
+          {listing.highlights.length > 0 && (
+            <div className="mt-8">
+              <InfoSection title="Property Highlights">
+                <div className="flex flex-wrap gap-2.5">
+                  {listing.highlights.map((h: string, i: number) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-4 py-2 text-sm font-medium text-foreground shadow-sm"
+                    >
+                      <Check className="h-4 w-4 text-gold shrink-0" />
+                      {h}
+                    </span>
+                  ))}
+                </div>
+              </InfoSection>
+            </div>
+          )}
 
           {(listing.location_link ||
             listing.amenities.length > 0 ||
