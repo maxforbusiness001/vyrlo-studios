@@ -42,6 +42,7 @@ export const Route = createFileRoute("/listing/$slug")({
       images: asArray(raw.images),
       amenities: asArray(raw.amenities),
       nearby_landmarks: asArray(raw.nearby_landmarks),
+      highlights: asArray(raw.highlights),
     };
     return { listing };
   },
