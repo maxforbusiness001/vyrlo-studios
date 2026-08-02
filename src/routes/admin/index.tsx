@@ -894,3 +894,104 @@ function StringListField({
     </Field>
   );
 }
+
+function EditableListField({
+  label,
+  placeholder,
+  values,
+  onChange,
+}: {
+  label: string;
+  placeholder?: string;
+  values: string[];
+  onChange: (v: string[]) => void;
+}) {
+  const [draft, setDraft] = useState("");
+
+  function add() {
+    const t = draft.trim();
+    if (!t) return;
+    onChange([...values, t]);
+    setDraft("");
+  }
+  function update(i: number, v: string) {
+    onChange(values.map((old, idx) => (idx === i ? v : old)));
+  }
+  function remove(i: number) {
+    onChange(values.filter((_, idx) => idx !== i));
+  }
+  function move(i: number, dir: -1 | 1) {
+    const j = i + dir;
+    if (j < 0 || j >= values.length) return;
+    const next = [...values];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  }
+
+  return (
+    <Field label={label}>
+      <div className="flex gap-2">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add();
+            }
+          }}
+          className={inputCls}
+          placeholder={placeholder}
+        />
+        <button
+          type="button"
+          onClick={add}
+          className="shrink-0 px-3 py-2 text-sm rounded-lg border border-border hover:bg-surface-elevated inline-flex items-center gap-1"
+        >
+          <Plus className="h-4 w-4" /> Add
+        </button>
+      </div>
+      {values.length > 0 && (
+        <div className="mt-2 space-y-2">
+          {values.map((v, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <input
+                value={v}
+                onChange={(e) => update(i, e.target.value)}
+                className={inputCls}
+              />
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => move(i, -1)}
+                  disabled={i === 0}
+                  className="p-2 rounded-lg border border-border hover:bg-surface-elevated disabled:opacity-40"
+                  aria-label="Move up"
+                >
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => move(i, 1)}
+                  disabled={i === values.length - 1}
+                  className="p-2 rounded-lg border border-border hover:bg-surface-elevated disabled:opacity-40"
+                  aria-label="Move down"
+                >
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove(i)}
+                  className="p-2 rounded-lg border border-border text-muted-foreground hover:text-destructive"
+                  aria-label="Remove"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </Field>
+  );
+}
