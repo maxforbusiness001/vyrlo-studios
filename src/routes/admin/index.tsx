@@ -732,6 +732,14 @@ function ListingForm({
         onChange={setAmenities}
       />
 
+      <EditableListField
+        label="Property Highlights"
+        placeholder="e.g. Ready to Move, East Facing, RERA Approved"
+        values={highlights}
+        onChange={setHighlights}
+      />
+
+
       <StringListField
         label="Nearby Landmarks"
         placeholder="e.g. City Hospital, Central Park"
