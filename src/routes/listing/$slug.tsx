@@ -188,11 +188,18 @@ function ListingPage() {
           <div className="mt-8 rounded-2xl border border-border/70 bg-surface p-6 md:p-8">
             {listing.price && (
               <>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl md:text-3xl font-bold text-gold leading-none">₹</span>
-                  <span className="text-2xl md:text-3xl font-bold tracking-tight">
-                    {formatIndianPrice(listing.price)}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                  <div className="flex min-w-0 items-baseline gap-2">
+                    <span className="text-2xl md:text-3xl font-bold text-gold leading-none">₹</span>
+                    <span className="truncate text-2xl md:text-3xl font-bold tracking-tight">
+                      {formatIndianPrice(listing.price)}
+                    </span>
+                  </div>
+                  {listing.price_per_sqft && (
+                    <span className="shrink-0 inline-flex items-center rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1.5 text-xs md:text-sm font-semibold tracking-wide text-gold shadow-sm">
+                      ₹{formatIndianPrice(listing.price_per_sqft)}/SFT
+                    </span>
+                  )}
                 </div>
                 <div className="mt-6 h-px bg-border/70" />
               </>
