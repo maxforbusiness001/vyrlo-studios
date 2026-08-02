@@ -712,6 +712,9 @@ function ListingForm({
         <Field label="Area (sqft)">
           <input value={areaSqft} onChange={(e) => setAreaSqft(e.target.value)} className={inputCls} placeholder="1080" />
         </Field>
+        <Field label="Price per Sq. Ft.">
+          <input value={pricePerSqft} onChange={(e) => setPricePerSqft(e.target.value)} className={inputCls} placeholder="5882" />
+        </Field>
       </div>
 
       <Field label="Location Link (Google Maps URL)">
