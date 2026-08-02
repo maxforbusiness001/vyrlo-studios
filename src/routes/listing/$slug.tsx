@@ -14,6 +14,7 @@ type Listing = {
   location: string | null;
   location_link: string | null;
   amenities: string[];
+  highlights: string[];
   nearby_landmarks: string[];
   bhk_type: string | null;
   baths: string | null;
