@@ -203,7 +203,7 @@ function ListingPage() {
                   {[
                     { value: listing.bhk_type, label: "BHK" },
                     { value: listing.baths, label: "BATHS" },
-                    { value: listing.area_sqft ? `${listing.area_sqft} sft` : null, label: "AREA" },
+                    { value: listing.area_sqft ? `${listing.area_sqft} SFT` : null, label: "AREA" },
                   ].map((s, i) => (
                     <div key={i} className="flex flex-col items-center justify-center px-2 text-center">
                       <div className="text-xl md:text-2xl font-bold text-foreground">
