@@ -335,6 +335,61 @@ function ListingPage() {
   );
 }
 
+function ExpandableDescription({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [clampable, setClampable] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => {
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight || "0");
+      if (!lineHeight) return;
+      setClampable(el.scrollHeight > lineHeight * 5 + 1);
+    };
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, [text]);
+
+  return (
+    <div className="mt-6">
+      <p
+        ref={ref}
+        style={
+          clampable && !expanded
+            ? {
+                display: "-webkit-box",
+                WebkitLineClamp: 5,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }
+            : undefined
+        }
+        className="text-base md:text-lg text-muted-foreground leading-relaxed whitespace-pre-wrap transition-all duration-300 ease-out"
+      >
+        {text}
+      </p>
+      {clampable && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="mt-3 inline-flex items-center gap-1 rounded-full border border-gold/40 bg-gold/10 px-4 py-1.5 text-sm font-medium text-gold transition-all duration-300 hover:bg-gold/20 hover:border-gold/60"
+        >
+          {expanded ? "Show less" : "Show more"}
+          <ChevronDown
+            className={
+              "h-4 w-4 transition-transform duration-300 " +
+              (expanded ? "rotate-180" : "")
+            }
+          />
+        </button>
+      )}
+    </div>
+  );
+}
+
 function InfoSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
