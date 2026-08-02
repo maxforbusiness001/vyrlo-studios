@@ -23,6 +23,7 @@ export type Database = {
           business_name: string
           created_at: string
           description: string
+          highlights: Json
           id: string
           images: Json
           is_active: boolean
@@ -44,6 +45,7 @@ export type Database = {
           business_name: string
           created_at?: string
           description?: string
+          highlights?: Json
           id?: string
           images?: Json
           is_active?: boolean
@@ -65,6 +67,7 @@ export type Database = {
           business_name?: string
           created_at?: string
           description?: string
+          highlights?: Json
           id?: string
           images?: Json
           is_active?: boolean
