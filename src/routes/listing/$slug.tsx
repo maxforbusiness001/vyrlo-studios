@@ -110,64 +110,13 @@ function ListingPage() {
 
       <div className="container-x py-8 md:py-12 max-w-4xl">
         {/* Gallery */}
-        {cur ? (
-          <div className="rounded-2xl overflow-hidden border border-border/70 bg-surface">
-            <div className="relative aspect-[16/10] bg-surface-elevated">
-              <button
-                type="button"
-                onClick={() => setLightbox(true)}
-                className="absolute inset-0 w-full h-full cursor-zoom-in"
-                aria-label="View full screen"
-              >
-                <img src={cur} alt={listing.property_title} fetchPriority="high" decoding="async" className="w-full h-full object-cover" />
-              </button>
-              {images.length > 1 && (
-                <>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + images.length) % images.length); }}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur z-10"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % images.length); }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-background/80 backdrop-blur z-10"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-                    {images.map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => setIdx(i)}
-                        className={
-                          "h-1.5 w-6 rounded-full " +
-                          (i === idx ? "bg-gold" : "bg-black/30")
-                        }
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-            {images.length > 1 && (
-              <div className="p-3 flex gap-2 overflow-x-auto">
-                {images.map((img, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setIdx(i)}
-                    className={
-                      "shrink-0 h-16 w-24 rounded overflow-hidden border-2 " +
-                      (i === idx ? "border-gold" : "border-transparent")
-                    }
-                  >
-                    <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        ) : null}
+        <SwipeGallery
+          images={images}
+          currentIndex={idx}
+          onIndexChange={setIdx}
+          onOpenLightbox={() => setLightbox(true)}
+          alt={listing.property_title}
+        />
 
         <div className="mt-8">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
