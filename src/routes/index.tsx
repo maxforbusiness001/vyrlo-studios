@@ -19,13 +19,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { VYRLO_WA } from "@/lib/wa";
 import { VYRLO_LOGO_URL } from "@/lib/brand";
 import { cn } from "@/lib/utils";
-import heroBg from "@/assets/hero-bg.png.asset.json";
+import heroBg from "@/assets/hero-bg.jpg";
 
 export const Route = createFileRoute("/")({
   component: Landing,
   head: () => ({
     links: [
-      { rel: "preload", as: "image", href: heroBg.url, fetchpriority: "high" },
+      { rel: "preload", as: "image", href: heroBg, fetchpriority: "high" },
     ],
   }),
 });
@@ -160,7 +160,7 @@ function Landing() {
       <section id="home" className="relative pt-32 md:pt-44 pb-20 md:pb-32 overflow-hidden">
         <div
           className="absolute inset-0 pointer-events-none bg-cover bg-center"
-          style={{ backgroundImage: `url(${heroBg.url})` }}
+          style={{ backgroundImage: `url(${heroBg})` }}
         />
         <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-background/90 via-background/70 to-transparent" />
         <div className="container-x relative">
