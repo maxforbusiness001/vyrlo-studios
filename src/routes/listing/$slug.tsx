@@ -366,6 +366,37 @@ function SwipeGallery({
     isSwiping.current = false;
   }, [currentIndex, images.length, onIndexChange]);
 
+  // Preload neighbours immediately, then the rest of the gallery when idle,
+  // so swiping shows the next photo without a network wait.
+  useEffect(() => {
+    if (typeof window === "undefined" || images.length === 0) return;
+    const loaded = new Set<string>();
+    const preload = (src?: string) => {
+      if (!src || loaded.has(src)) return;
+      loaded.add(src);
+      const img = new Image();
+      img.decoding = "async";
+      img.src = src;
+    };
+
+    preload(images[(currentIndex + 1) % images.length]);
+    preload(images[(currentIndex - 1 + images.length) % images.length]);
+
+    const rest = () => images.forEach(preload);
+    const ric = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined;
+    const id = ric ? ric(rest, { timeout: 2000 }) : window.setTimeout(rest, 1200);
+    return () => {
+      if (ric && (window as any).cancelIdleCallback) (window as any).cancelIdleCallback(id);
+      else window.clearTimeout(id);
+    };
+  }, [currentIndex, images]);
+
+  if (!cur) return null;
+
+
+
   return (
     <div className="rounded-2xl overflow-hidden border border-border/70 bg-surface">
       <div
