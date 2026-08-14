@@ -330,7 +330,7 @@ function SwipeGallery({
   const isSwiping = useRef(false);
 
   const cur = images[currentIndex];
-  if (!cur) return null;
+
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     touchStartX.current = e.touches[0]?.clientX ?? null;
