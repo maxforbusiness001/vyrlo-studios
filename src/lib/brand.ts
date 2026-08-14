@@ -1,3 +1,3 @@
-import logoAsset from "@/assets/vyrlo-logo.asset.json";
+import logoUrl from "@/assets/vyrlo-logo.jpg";
 
-export const VYRLO_LOGO_URL = logoAsset.url;
+export const VYRLO_LOGO_URL = logoUrl;

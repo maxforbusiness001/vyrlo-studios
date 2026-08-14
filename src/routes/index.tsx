@@ -19,13 +19,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { VYRLO_WA } from "@/lib/wa";
 import { VYRLO_LOGO_URL } from "@/lib/brand";
 import { cn } from "@/lib/utils";
-import heroBg from "@/assets/hero-bg.png.asset.json";
+import heroBg from "@/assets/hero-bg.jpg";
 
 export const Route = createFileRoute("/")({
   component: Landing,
   head: () => ({
     links: [
-      { rel: "preload", as: "image", href: heroBg.url, fetchpriority: "high" },
+      { rel: "preload", as: "image", href: heroBg, fetchpriority: "high" },
     ],
   }),
 });
