@@ -481,30 +481,35 @@ function ShareButton({ title }: { title: string }) {
 
   const handleShare = async () => {
     const url = window.location.href;
-    const shareData = {
-      title,
-      text: `Check out this property: ${title}`,
-      url,
-    };
+    // Custom share message: property name, intro line and the link together,
+    // so every app in the share sheet shows the same text.
+    const message = [
+      `🏠 ${title}`,
+      "",
+      "Explore complete details of the property, including photos, specifications, location, pricing and other information.",
+      "",
+      `🔗 View property details :- ${url}`,
+    ].join("\n");
+
     // On mobile this opens the native share sheet with all apps
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share(shareData);
+        await navigator.share({ title, text: message });
       } catch (err) {
         // AbortError = user closed the sheet; ignore it, don't copy
         if ((err as Error)?.name !== "AbortError") {
-          await copyLink(url);
+          await copyMessage(message);
         }
       }
       return;
     }
-    // Desktop browsers without share support: copy the link
-    await copyLink(url);
+    // Desktop browsers without share support: copy the message
+    await copyMessage(message);
   };
 
-  const copyLink = async (url: string) => {
+  const copyMessage = async (message: string) => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(message);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
