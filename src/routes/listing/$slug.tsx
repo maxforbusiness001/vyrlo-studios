@@ -119,9 +119,12 @@ function ListingPage() {
         />
 
         <div className="mt-8">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-            {listing.property_title}
-          </h2>
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+              {listing.property_title}
+            </h2>
+            <ShareButton title={listing.property_title} />
+          </div>
 
           {listing.location && (
             <div className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
