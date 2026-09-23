@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { MessageCircle, MapPin, ChevronLeft, ChevronRight, ChevronDown, X, Check } from "lucide-react";
+import { MessageCircle, MapPin, ChevronLeft, ChevronRight, ChevronDown, X, Check, Share2 } from "lucide-react";
 import { waLink } from "@/lib/wa";
 import { formatIndianPrice } from "@/lib/utils";
 
@@ -119,9 +119,12 @@ function ListingPage() {
         />
 
         <div className="mt-8">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
-            {listing.property_title}
-          </h2>
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+              {listing.property_title}
+            </h2>
+            <ShareButton title={listing.property_title} />
+          </div>
 
           {listing.location && (
             <div className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -470,6 +473,42 @@ function SwipeGallery({
         </div>
       )}
     </div>
+  );
+}
+
+function ShareButton({ title }: { title: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    const shareData = { title, text: `Check out this property: ${title}`, url };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch {
+        // user cancelled or share failed — fall through to copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // clipboard unavailable
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleShare}
+      aria-label="Share this property"
+      className="shrink-0 inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold transition-all duration-300 hover:bg-gold/20 hover:border-gold/60 active:scale-95"
+    >
+      {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
+      {copied ? "Link Copied" : "Share"}
+    </button>
   );
 }
 
