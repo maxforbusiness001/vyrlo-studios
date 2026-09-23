@@ -481,15 +481,28 @@ function ShareButton({ title }: { title: string }) {
 
   const handleShare = async () => {
     const url = window.location.href;
-    const shareData = { title, text: `Check out this property: ${title}`, url };
-    if (navigator.share) {
+    const shareData = {
+      title,
+      text: `Check out this property: ${title}`,
+      url,
+    };
+    // On mobile this opens the native share sheet with all apps
+    if (typeof navigator.share === "function") {
       try {
         await navigator.share(shareData);
-        return;
-      } catch {
-        // user cancelled or share failed — fall through to copy
+      } catch (err) {
+        // AbortError = user closed the sheet; ignore it, don't copy
+        if ((err as Error)?.name !== "AbortError") {
+          await copyLink(url);
+        }
       }
+      return;
     }
+    // Desktop browsers without share support: copy the link
+    await copyLink(url);
+  };
+
+  const copyLink = async (url: string) => {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
