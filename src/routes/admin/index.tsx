@@ -635,6 +635,16 @@ function ListingForm({
     setImages((prev) => prev.filter((_, idx) => idx !== i));
   }
 
+  function moveImage(i: number, dir: -1 | 1) {
+    setImages((prev) => {
+      const j = i + dir;
+      if (j < 0 || j >= prev.length) return prev;
+      const next = [...prev];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!slug.trim()) {
@@ -780,20 +790,64 @@ function ListingForm({
           </div>
         )}
         {images.length > 0 && (
-          <div className="mt-3 grid grid-cols-3 md:grid-cols-5 gap-2">
+          <>
+          <p className="mt-3 text-xs text-muted-foreground">Drag photos or use the arrows to arrange. Photo #1 is the cover.</p>
+          <div className="mt-2 grid grid-cols-3 md:grid-cols-5 gap-2">
             {images.map((url, i) => (
-              <div key={i} className="relative group">
+              <div
+                key={url + i}
+                draggable
+                onDragStart={(e) => e.dataTransfer.setData("text/plain", String(i))}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const from = Number(e.dataTransfer.getData("text/plain"));
+                  if (Number.isNaN(from) || from === i) return;
+                  setImages((prev) => {
+                    const next = [...prev];
+                    const [m] = next.splice(from, 1);
+                    next.splice(i, 0, m);
+                    return next;
+                  });
+                }}
+                className="relative group cursor-move"
+              >
                 <img src={url} alt="" className="w-full aspect-square object-cover rounded" />
+                <span className="absolute top-1 left-1 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-gold text-gold-foreground">
+                  #{i + 1}{i === 0 ? " Cover" : ""}
+                </span>
                 <button
                   type="button"
                   onClick={() => removeImage(i)}
-                  className="absolute top-1 right-1 p-1 bg-background/80 rounded opacity-0 group-hover:opacity-100"
+                  className="absolute top-1 right-1 p-1 bg-background/80 rounded"
+                  aria-label="Remove"
                 >
                   <X className="h-3 w-3" />
                 </button>
+                <div className="absolute bottom-1 inset-x-1 flex justify-between">
+                  <button
+                    type="button"
+                    disabled={i === 0}
+                    onClick={() => moveImage(i, -1)}
+                    className="p-1.5 bg-background/90 rounded disabled:opacity-30"
+                    aria-label="Move left"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5 -rotate-90" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={i === images.length - 1}
+                    onClick={() => moveImage(i, 1)}
+                    className="p-1.5 bg-background/90 rounded disabled:opacity-30"
+                    aria-label="Move right"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5 rotate-90" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
+          </>
         )}
       </Field>
 
