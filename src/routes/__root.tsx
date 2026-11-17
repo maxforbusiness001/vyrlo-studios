@@ -86,14 +86,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Vyrlo Studios builds custom websites for local businesses and instant WhatsApp landing pages for real estate agents.",
+          "Professional property listing links. Showcase photos, pricing, and property details in one shareable link.",
       },
       { name: "author", content: "Vyrlo Studios" },
       { property: "og:title", content: "Vyrlo Studios" },
       {
         property: "og:description",
         content:
-          "Custom websites for local businesses and instant WhatsApp landing pages for real estate agents.",
+          "Professional property listing links. Showcase photos, pricing, and property details in one shareable link.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
