@@ -42,6 +42,17 @@ function createPublicClient(url: string, key: string) {
   });
 }
 
+function resolvePublicApiConfig(
+  serverUrl: string | undefined,
+  serverKey: string | undefined,
+  buildUrl: string | undefined,
+  buildKey: string | undefined,
+) {
+  const url = serverUrl || buildUrl;
+  const key = serverKey || buildKey;
+  return url && key ? { url, key } : null;
+}
+
 function toPropertyCardListing(
   row: Pick<
     Tables<"listings">,
@@ -63,11 +74,15 @@ function toPropertyCardListing(
 }
 
 export const getPublicBrokerDirectory = createServerFn({ method: "GET" }).handler(async () => {
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_ANON_KEY"];
-  if (!url || !key) throw new Error("Public property pages are temporarily unavailable.");
+  const config = resolvePublicApiConfig(
+    process.env["SUPABASE_URL"],
+    process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_ANON_KEY"],
+    import.meta.env.VITE_SUPABASE_URL,
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  );
+  if (!config) throw new Error("Public property pages are temporarily unavailable.");
 
-  const client = createPublicClient(url, key);
+  const client = createPublicClient(config.url, config.key);
   const [portfolioResult, listingResult] = await Promise.all([
     client
       .from("portfolios")
@@ -109,11 +124,15 @@ export const getPublicBrokerPortfolio = createServerFn({ method: "GET" })
     return { slug: input.slug.trim() };
   })
   .handler(async ({ data }) => {
-    const url = process.env["SUPABASE_URL"];
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_ANON_KEY"];
-    if (!url || !key) throw new Error("This broker portfolio is temporarily unavailable.");
+    const config = resolvePublicApiConfig(
+      process.env["SUPABASE_URL"],
+      process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_ANON_KEY"],
+      import.meta.env.VITE_SUPABASE_URL,
+      import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+    );
+    if (!config) throw new Error("This broker portfolio is temporarily unavailable.");
 
-    const client = createPublicClient(url, key);
+    const client = createPublicClient(config.url, config.key);
     const { data: portfolio, error: portfolioError } = await client
       .from("portfolios")
       .select("id,name,slug,description,location,contact_phone,logo_url,cover_image_url")
