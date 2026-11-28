@@ -47,12 +47,34 @@ export const Route = createFileRoute("/listing/$slug")({
     };
     return { listing };
   },
-  head: () => ({
-    meta: [
-      { name: "robots", content: "noindex, nofollow" },
-      { name: "googlebot", content: "noindex, nofollow" },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const listing = loaderData?.listing;
+    const title = listing
+      ? `${listing.property_title} | ${listing.business_name} | Vyrlo Studios`
+      : "Property Listing | Vyrlo Studios";
+    const description = listing?.description.trim() ||
+      (listing ? `View photos, pricing, and details for ${listing.property_title}.` : "View property photos, pricing, and details.");
+    const image = listing?.images[0];
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "robots", content: "noindex, nofollow" },
+        { name: "googlebot", content: "noindex, nofollow" },
+        ...(image?.startsWith("https://")
+          ? [
+              { property: "og:image", content: image },
+              { name: "twitter:image", content: image },
+            ]
+          : []),
+      ],
+    };
+  },
   component: ListingPage,
   notFoundComponent: () => (
     <UnavailableShell message="This listing is no longer available." />

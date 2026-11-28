@@ -24,6 +24,20 @@ import heroBg from "@/assets/hero-bg.jpg";
 export const Route = createFileRoute("/")({
   component: Landing,
   head: () => ({
+    meta: [
+      { title: "Vyrlo Studios | Shareable Property Listings" },
+      {
+        name: "description",
+        content: "Professional property listing links. Showcase photos, pricing, and property details in one shareable link.",
+      },
+      { property: "og:title", content: "Vyrlo Studios | Shareable Property Listings" },
+      {
+        property: "og:description",
+        content: "Professional property listing links. Showcase photos, pricing, and property details in one shareable link.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
     links: [
       { rel: "preload", as: "image", href: heroBg, fetchpriority: "high" },
     ],
@@ -425,6 +439,7 @@ function Landing() {
             </Link>
             <Link
               to="/listings"
+              search={{ q: "", view: "portfolios" }}
               className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-surface px-4 py-2 text-xs font-semibold text-foreground hover:border-gold/60 hover:bg-surface-elevated transition-colors"
             >
               View all listings <ArrowRight className="h-3.5 w-3.5" />

@@ -31,6 +31,7 @@ export type Database = {
           location_link: string | null
           nearby_landmarks: Json
           overview: string
+          portfolio_id: string | null
           price: string | null
           price_per_sqft: string | null
           property_title: string
@@ -54,6 +55,7 @@ export type Database = {
           location_link?: string | null
           nearby_landmarks?: Json
           overview?: string
+          portfolio_id?: string | null
           price?: string | null
           price_per_sqft?: string | null
           property_title: string
@@ -77,6 +79,7 @@ export type Database = {
           location_link?: string | null
           nearby_landmarks?: Json
           overview?: string
+          portfolio_id?: string | null
           price?: string | null
           price_per_sqft?: string | null
           property_title?: string
@@ -84,7 +87,15 @@ export type Database = {
           video_tour_url?: string | null
           whatsapp_number?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "listings_portfolio_id_fkey"
+            columns: ["portfolio_id"]
+            isOneToOne: false
+            referencedRelation: "portfolios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       portfolio_projects: {
         Row: {
@@ -113,6 +124,48 @@ export type Database = {
           image_url?: string | null
           live_link?: string | null
           title?: string
+        }
+        Relationships: []
+      }
+      portfolios: {
+        Row: {
+          contact_phone: string | null
+          cover_image_url: string | null
+          created_at: string
+          description: string
+          id: string
+          is_published: boolean
+          location: string | null
+          logo_url: string | null
+          name: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          contact_phone?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          is_published?: boolean
+          location?: string | null
+          logo_url?: string | null
+          name: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          contact_phone?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          is_published?: boolean
+          location?: string | null
+          logo_url?: string | null
+          name?: string
+          slug?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -148,6 +201,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      set_portfolio_listings: {
+        Args: { _listing_ids: string[]; _portfolio_id: string }
+        Returns: undefined
       }
     }
     Enums: {

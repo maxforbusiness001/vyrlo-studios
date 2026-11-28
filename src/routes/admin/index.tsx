@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { BrokerPortfoliosTab } from "@/components/admin/BrokerPortfoliosTab";
 import { toast } from "sonner";
 import {
   LogOut,
@@ -18,10 +19,25 @@ import {
 import { VYRLO_LOGO_URL } from "@/lib/brand";
 import { uploadImage, slugify } from "@/lib/admin-utils";
 import { cn } from "@/lib/utils";
+import type { Tables } from "@/integrations/supabase/types";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/admin/")({
+  head: () => ({
+    meta: [
+      { title: "Admin Dashboard | Vyrlo Studios" },
+      { name: "description", content: "Manage Vyrlo Studios property listings, broker portfolios, and studio projects." },
+      { property: "og:title", content: "Admin Dashboard | Vyrlo Studios" },
+      { property: "og:description", content: "Manage Vyrlo Studios property listings, broker portfolios, and studio projects." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: AdminDashboard,
 });
+
+type PortfolioOption = Pick<Tables<"portfolios">, "id" | "name" | "slug" | "is_published">;
 
 type Portfolio = {
   id: string;
@@ -52,12 +68,13 @@ type Listing = {
   slug: string;
   is_active: boolean;
   created_at: string;
+  portfolio_id: string | null;
 };
 
 function AdminDashboard() {
   const navigate = useNavigate();
   const [checking, setChecking] = useState(true);
-  const [tab, setTab] = useState<"portfolio" | "listings">("portfolio");
+  const [tab, setTab] = useState<"portfolio" | "listings" | "broker-portfolios">("portfolio");
 
   useEffect(() => {
     (async () => {
@@ -115,7 +132,7 @@ function AdminDashboard() {
 
       <div className="container-x py-8">
         <div className="flex gap-2 border-b border-border mb-8">
-          {(["portfolio", "listings"] as const).map((t) => (
+          {(["portfolio", "listings", "broker-portfolios"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -126,12 +143,18 @@ function AdminDashboard() {
                   : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
-              {t}
+              {t === "broker-portfolios" ? "Broker Portfolios" : t}
             </button>
           ))}
         </div>
 
-        {tab === "portfolio" ? <PortfolioTab /> : <ListingsTab />}
+        {tab === "portfolio" ? (
+          <PortfolioTab />
+        ) : tab === "listings" ? (
+          <ListingsTab />
+        ) : (
+          <BrokerPortfoliosTab />
+        )}
       </div>
     </main>
   );
@@ -589,16 +612,12 @@ function ListingForm({
   const [description, setDescription] = useState(initial?.description ?? "");
   const [price, setPrice] = useState(initial?.price ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
+  const [portfolioId, setPortfolioId] = useState(initial?.portfolio_id ?? "");
+  const [portfolioOptions, setPortfolioOptions] = useState<PortfolioOption[]>([]);
   const [locationLink, setLocationLink] = useState(initial?.location_link ?? "");
-  const [amenities, setAmenities] = useState<string[]>(
-    Array.isArray(initial?.amenities) ? initial!.amenities : [],
-  );
-  const [nearbyLandmarks, setNearbyLandmarks] = useState<string[]>(
-    Array.isArray(initial?.nearby_landmarks) ? initial!.nearby_landmarks : [],
-  );
-  const [highlights, setHighlights] = useState<string[]>(
-    Array.isArray(initial?.highlights) ? initial!.highlights : [],
-  );
+  const [amenities, setAmenities] = useState<string[]>(initial?.amenities ?? []);
+  const [nearbyLandmarks, setNearbyLandmarks] = useState<string[]>(initial?.nearby_landmarks ?? []);
+  const [highlights, setHighlights] = useState<string[]>(initial?.highlights ?? []);
   const [bhkType, setBhkType] = useState(initial?.bhk_type ?? "");
   const [baths, setBaths] = useState(initial?.baths ?? "");
   const [areaSqft, setAreaSqft] = useState(initial?.area_sqft ?? "");
@@ -614,6 +633,17 @@ function ListingForm({
   useEffect(() => {
     if (!slugTouched) setSlug(slugify(propertyTitle));
   }, [propertyTitle, slugTouched]);
+
+  useEffect(() => {
+    supabase
+      .from("portfolios")
+      .select("id,name,slug,is_published")
+      .order("name", { ascending: true })
+      .then(({ data, error }) => {
+        if (error) toast.error(error.message);
+        else setPortfolioOptions(data ?? []);
+      });
+  }, []);
 
   async function onFiles(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
@@ -675,6 +705,7 @@ function ListingForm({
       whatsapp_number: whatsappNumber,
       slug: slug.trim(),
       is_active: isActive,
+      portfolio_id: portfolioId || null,
     };
     const { error } = initial
       ? await supabase.from("listings").update(payload).eq("id", initial.id)
@@ -715,6 +746,9 @@ function ListingForm({
         </Field>
         <Field label="Location">
           <input value={location} onChange={(e) => setLocation(e.target.value)} className={inputCls} />
+        </Field>
+        <Field label="Broker Portfolio">
+          <PortfolioPicker options={portfolioOptions} value={portfolioId} onChange={setPortfolioId} />
         </Field>
         <Field label="BHK Type">
           <input value={bhkType} onChange={(e) => setBhkType(e.target.value)} className={inputCls} placeholder="3 BHK" />
@@ -881,6 +915,82 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     <div>
       <label className="text-xs font-medium text-muted-foreground">{label}</label>
       <div className="mt-1">{children}</div>
+    </div>
+  );
+}
+
+function PortfolioPicker({
+  options,
+  value,
+  onChange,
+}: {
+  options: PortfolioOption[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [open, setOpen] = useState(false);
+  const selected = options.find((option) => option.id === value);
+  const filtered = options.filter((option) =>
+    `${option.name} ${option.slug}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+  );
+
+  return (
+    <div className="relative">
+      <input
+        value={open ? search : selected ? `${selected.name} · ${selected.slug}` : value ? "Loading portfolios…" : "Not assigned"}
+        onFocus={() => {
+          setSearch(selected?.name ?? "");
+          setOpen(true);
+        }}
+        onChange={(event) => {
+          setSearch(event.target.value);
+          setOpen(true);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setOpen(false);
+        }}
+        aria-label="Search broker portfolios"
+        aria-expanded={open}
+        aria-controls="listing-portfolio-options"
+        className={inputCls}
+        placeholder="Search portfolios"
+      />
+      {open && (
+        <div id="listing-portfolio-options" className="absolute z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-border bg-background p-1 shadow-lg">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-auto w-full justify-start whitespace-normal py-2 text-left"
+            onClick={() => {
+              onChange("");
+              setSearch("");
+              setOpen(false);
+            }}
+          >
+            Not assigned — available in All Properties
+          </Button>
+          {filtered.map((option) => (
+            <Button
+              key={option.id}
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-auto w-full justify-start py-2 text-left"
+              onClick={() => {
+                onChange(option.id);
+                setSearch("");
+                setOpen(false);
+              }}
+            >
+              <span className="min-w-0 flex-1 truncate">{option.name}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{option.is_published ? "Published" : "Draft"}</span>
+            </Button>
+          ))}
+          {filtered.length === 0 && <p className="px-3 py-2 text-xs text-muted-foreground">No portfolios found.</p>}
+        </div>
+      )}
     </div>
   );
 }

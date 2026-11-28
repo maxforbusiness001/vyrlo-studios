@@ -5,6 +5,17 @@ import { VYRLO_LOGO_URL } from "@/lib/brand";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/login")({
+  head: () => ({
+    meta: [
+      { title: "Admin Sign In | Vyrlo Studios" },
+      { name: "description", content: "Sign in to manage Vyrlo Studios properties, broker portfolios, and studio projects." },
+      { property: "og:title", content: "Admin Sign In | Vyrlo Studios" },
+      { property: "og:description", content: "Sign in to manage Vyrlo Studios properties, broker portfolios, and studio projects." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: AdminLogin,
 });
 

@@ -1,129 +1,130 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { MapPin, Home, ArrowRight, ArrowLeft } from "lucide-react";
-import { formatIndianPrice } from "@/lib/utils";
-
-type Listing = {
-  id: string;
-  business_name: string;
-  property_title: string;
-  price: string | null;
-  location: string | null;
-  bhk_type: string | null;
-  images: string[];
-  slug: string;
-};
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BrokerPortfolioCard } from "@/components/listings/BrokerPortfolioCard";
+import { PropertyCard } from "@/components/listings/PropertyCard";
+import { getPublicBrokerDirectory } from "@/lib/broker-portfolios.functions";
 
 export const Route = createFileRoute("/listings")({
-  component: ListingsPage,
+  validateSearch: (search: Record<string, unknown>) => ({
+    q: typeof search.q === "string" ? search.q : "",
+    view: search.view === "properties" ? ("properties" as const) : ("portfolios" as const),
+  }),
+  loaderDeps: () => ({}),
+  loader: () => getPublicBrokerDirectory(),
   head: () => ({
     meta: [
-      { title: "All Listings — Vyrlo Studios" },
-      { name: "robots", content: "noindex, nofollow" },
+      { title: "Browse Broker Portfolios | Vyrlo Studios" },
+      {
+        name: "description",
+        content: "Explore published property portfolios from brokers, agencies, and real-estate professionals.",
+      },
+      { property: "og:title", content: "Browse Broker Portfolios | Vyrlo Studios" },
+      {
+        property: "og:description",
+        content: "Explore published property portfolios from brokers, agencies, and real-estate professionals.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  component: ListingsPage,
+  errorComponent: ({ error }) => (
+    <main className="container-x py-16" role="alert">
+      <h1 className="text-2xl font-bold">Broker portfolios could not load</h1>
+      <p className="mt-3 text-muted-foreground">
+        {error instanceof Error ? error.message : "Please try again in a moment."}
+      </p>
+    </main>
+  ),
+  notFoundComponent: () => <main className="container-x py-16">No broker portfolios are available.</main>,
 });
 
 function ListingsPage() {
-  const [listings, setListings] = useState<Listing[] | null>(null);
-
-  useEffect(() => {
-    supabase
-      .from("listings")
-      .select("id,business_name,property_title,price,location,bhk_type,images,slug")
-      .eq("is_active", true)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => {
-        setListings(
-          ((data as unknown as Listing[]) ?? []).map((l) => ({
-            ...l,
-            images: Array.isArray(l.images) ? l.images : [],
-          })),
-        );
-      });
-  }, []);
+  const { portfolios, listings } = Route.useLoaderData();
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: "/listings" });
+  const query = search.q.trim().toLocaleLowerCase();
+  const visiblePortfolios = portfolios.filter((portfolio) =>
+    `${portfolio.name} ${portfolio.location ?? ""}`.toLocaleLowerCase().includes(query),
+  );
+  const showingProperties = search.view === "properties";
 
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border/60">
-        <div className="container-x py-6 flex items-center justify-between">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" /> Back home
+        <div className="container-x flex items-center justify-between py-6">
+          <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back home
           </Link>
-          <div className="text-xs uppercase tracking-widest text-gold font-semibold">
-            All Listings
-          </div>
+          <span className="text-xs font-semibold uppercase tracking-widest text-gold">Property Directory</span>
         </div>
       </header>
 
-      <section className="container-x py-12 md:py-16">
-        <h1 className="text-3xl md:text-5xl font-bold tracking-tight">
-          Browse all listings
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          Every property currently live on Vyrlo.
-        </p>
+      <section className="container-x py-10 md:py-14">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <h1 className="text-3xl font-bold tracking-tight md:text-5xl">Browse Broker Portfolios</h1>
+            <p className="mt-3 text-muted-foreground">Explore properties from different real-estate professionals.</p>
+          </div>
+          {!showingProperties && (
+            <label className="relative block w-full lg:max-w-sm">
+              <span className="sr-only">Search portfolios</span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <input
+                value={search.q}
+                onChange={(event) => {
+                  void navigate({ search: (previous) => ({ ...previous, q: event.target.value }) });
+                }}
+                placeholder="Search brokers or agencies"
+                className="w-full rounded-md border border-border bg-background py-2.5 pl-9 pr-3 text-sm outline-none focus:border-gold"
+              />
+            </label>
+          )}
+        </div>
 
-        {listings === null ? (
-          <div className="mt-12 text-muted-foreground text-sm">Loading…</div>
-        ) : listings.length === 0 ? (
-          <div className="mt-12 text-muted-foreground text-sm">
-            No listings available right now.
+        <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Property directory views">
+          <Button
+            role="tab"
+            aria-selected={!showingProperties}
+            variant={showingProperties ? "outline" : "default"}
+            onClick={() => void navigate({ search: (previous) => ({ ...previous, view: "portfolios" }) })}
+          >
+            Broker Portfolios
+          </Button>
+          <Button
+            role="tab"
+            aria-selected={showingProperties}
+            variant={showingProperties ? "default" : "outline"}
+            onClick={() => void navigate({ search: (previous) => ({ ...previous, view: "properties" }) })}
+          >
+            All Properties
+          </Button>
+        </div>
+
+        {showingProperties ? (
+          listings.length === 0 ? (
+            <p className="mt-10 border-y border-border/70 py-10 text-sm text-muted-foreground">No active property listings are available right now.</p>
+          ) : (
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {listings.map((listing) => <PropertyCard key={listing.id} listing={listing} />)}
+            </div>
+          )
+        ) : visiblePortfolios.length === 0 ? (
+          <div className="mt-10 border-y border-border/70 py-12 text-center">
+            <p className="font-medium">{portfolios.length ? "No portfolios match that search." : "No broker portfolios have been published yet."}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {portfolios.length ? "Try a different broker or service area." : "Browse all current property listings instead."}
+            </p>
+            {portfolios.length === 0 && (
+              <Button className="mt-5" variant="outline" onClick={() => void navigate({ search: (previous) => ({ ...previous, view: "properties" }) })}>
+                All Properties
+              </Button>
+            )}
           </div>
         ) : (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {listings.map((l) => (
-              <Link
-                key={l.id}
-                to="/listing/$slug"
-                params={{ slug: l.slug }}
-                className="group rounded-2xl overflow-hidden border border-border/70 bg-surface hover:border-gold/60 transition-colors"
-              >
-                <div className="aspect-[16/10] bg-surface-elevated overflow-hidden">
-                  {l.images[0] ? (
-                    <img
-                      src={l.images[0]}
-                      alt={l.property_title}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : null}
-                </div>
-                <div className="p-5">
-                  <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {l.business_name}
-                  </div>
-                  <h3 className="mt-1 font-semibold text-lg leading-snug line-clamp-2">
-                    {l.property_title}
-                  </h3>
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-                    {l.price && (
-                      <span className="text-gold-gradient font-semibold text-sm">
-                        ₹ {formatIndianPrice(l.price)}
-                      </span>
-                    )}
-                    {l.location && (
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3.5 w-3.5" /> {l.location}
-                      </span>
-                    )}
-                    {l.bhk_type && (
-                      <span className="inline-flex items-center gap-1">
-                        <Home className="h-3.5 w-3.5" /> {l.bhk_type}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
-                    View details <ArrowRight className="h-4 w-4" />
-                  </div>
-                </div>
-              </Link>
-            ))}
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visiblePortfolios.map((portfolio) => <BrokerPortfolioCard key={portfolio.id} portfolio={portfolio} />)}
           </div>
         )}
       </section>
