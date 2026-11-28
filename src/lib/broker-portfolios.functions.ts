@@ -64,7 +64,7 @@ function toPropertyCardListing(
 
 export const getPublicBrokerDirectory = createServerFn({ method: "GET" }).handler(async () => {
   const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_ANON_KEY"];
   if (!url || !key) throw new Error("Public property pages are temporarily unavailable.");
 
   const client = createPublicClient(url, key);
@@ -110,7 +110,7 @@ export const getPublicBrokerPortfolio = createServerFn({ method: "GET" })
   })
   .handler(async ({ data }) => {
     const url = process.env["SUPABASE_URL"];
-    const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["SUPABASE_ANON_KEY"];
     if (!url || !key) throw new Error("This broker portfolio is temporarily unavailable.");
 
     const client = createPublicClient(url, key);
