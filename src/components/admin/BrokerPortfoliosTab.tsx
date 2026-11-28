@@ -72,7 +72,7 @@ export function BrokerPortfoliosTab() {
   async function deletePortfolio(portfolio: Portfolio) {
     const assignedCount = listings.filter((listing) => listing.portfolio_id === portfolio.id).length;
     const propertyMessage = assignedCount
-      ? `${assignedCount} assigned ${assignedCount === 1 ? "property will" : "properties will"} be kept and moved to All Properties without a portfolio.`
+      ? `${assignedCount} assigned ${assignedCount === 1 ? "property will" : "properties will"} be kept and unassigned in All Properties.`
       : "No property listings will be deleted.";
     if (!window.confirm(`Delete “${portfolio.name}”? ${propertyMessage}`)) return;
 
