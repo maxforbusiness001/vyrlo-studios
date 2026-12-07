@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BrokerPortfoliosTab } from "@/components/admin/BrokerPortfoliosTab";
 import { toast } from "sonner";
@@ -15,9 +15,19 @@ import {
   Check,
   X,
   Loader2,
+  Upload,
+  RotateCcw,
 } from "lucide-react";
 import { VYRLO_LOGO_URL } from "@/lib/brand";
-import { uploadImage, slugify } from "@/lib/admin-utils";
+import {
+  deleteUploadedImages,
+  LISTING_UPLOAD_CONCURRENCY,
+  runWithConcurrency,
+  slugify,
+  uploadImage,
+  uploadImageWithProgress,
+  validateImageFile,
+} from "@/lib/admin-utils";
 import { cn } from "@/lib/utils";
 import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
@@ -69,6 +79,19 @@ type Listing = {
   is_active: boolean;
   created_at: string;
   portfolio_id: string | null;
+};
+
+type ListingImageStatus = "existing" | "selected" | "uploading" | "uploaded" | "failed";
+
+type ListingImage = {
+  id: string;
+  url: string | null;
+  previewUrl: string;
+  file?: File;
+  fingerprint?: string;
+  status: ListingImageStatus;
+  progress?: number | null;
+  error?: string;
 };
 
 function AdminDashboard() {
@@ -626,9 +649,29 @@ function ListingForm({
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(!!initial);
   const [isActive, setIsActive] = useState(initial?.is_active ?? true);
-  const [images, setImages] = useState<string[]>(initial?.images ?? []);
-  const [uploading, setUploading] = useState(false);
+  const [images, setImages] = useState<ListingImage[]>(() =>
+    (initial?.images ?? []).map((url, index) => ({
+      id: `saved-${index}-${url}`,
+      url,
+      previewUrl: url,
+      status: "existing",
+    })),
+  );
+  const [removedImages, setRemovedImages] = useState<string[]>([]);
+  const [newUploadedImages, setNewUploadedImages] = useState<string[]>([]);
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [saving, setSaving] = useState(false);
+  const imagesRef = useRef(images);
+  imagesRef.current = images;
+
+  useEffect(
+    () => () => {
+      for (const image of imagesRef.current) {
+        if (image.previewUrl.startsWith("blob:")) URL.revokeObjectURL(image.previewUrl);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!slugTouched) setSlug(slugify(propertyTitle));
@@ -645,23 +688,84 @@ function ListingForm({
       });
   }, []);
 
-  async function onFiles(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
-    if (!files.length) return;
-    setUploading(true);
-    try {
-      const urls = await Promise.all(files.map((f) => uploadImage(f, "listings")));
-      setImages((prev) => [...prev, ...urls]);
-      toast.success(`${urls.length} image(s) uploaded`);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Upload failed");
-    } finally {
-      setUploading(false);
-      e.target.value = "";
+  function onFiles(event: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.currentTarget.files ?? []);
+    if (files.length === 0) return;
+
+    const rejected: string[] = [];
+    const selected: ListingImage[] = [];
+    for (const file of files) {
+      const validationError = validateImageFile(file);
+      if (validationError) {
+        rejected.push(`${file.name}: ${validationError}`);
+        continue;
+      }
+      const fingerprint = `${file.name}:${file.size}:${file.lastModified}`;
+      if (images.some((image) => image.fingerprint === fingerprint) || selected.some((image) => image.fingerprint === fingerprint)) {
+        rejected.push(`${file.name}: This photo is already in the gallery.`);
+        continue;
+      }
+      selected.push({
+        id: crypto.randomUUID(),
+        url: null,
+        previewUrl: URL.createObjectURL(file),
+        file,
+        fingerprint,
+        status: "selected",
+      });
     }
+
+    if (selected.length > 0) setImages((current) => [...current, ...selected]);
+    if (rejected.length > 0) toast.error(rejected.join("\n"));
+    event.currentTarget.value = "";
+  }
+
+  async function uploadPhotos(statuses: ListingImageStatus[]) {
+    const queue = images.filter((image) => image.file && statuses.includes(image.status));
+    if (queue.length === 0) return;
+    setUploadingImages(true);
+    let uploadedCount = 0;
+    let failedCount = 0;
+
+    try {
+      await runWithConcurrency(queue, LISTING_UPLOAD_CONCURRENCY, async (image) => {
+        const file = image.file;
+        if (!file) return;
+        setImages((current) => current.map((item) => item.id === image.id
+          ? { ...item, status: "uploading", progress: null, error: undefined }
+          : item));
+        try {
+          const uploaded = await uploadImageWithProgress(file, "listings", (progress) => {
+            setImages((current) => current.map((item) => item.id === image.id ? { ...item, progress } : item));
+          });
+          if (image.previewUrl.startsWith("blob:")) URL.revokeObjectURL(image.previewUrl);
+          setNewUploadedImages((current) => current.includes(uploaded.url) ? current : [...current, uploaded.url]);
+          setImages((current) => current.map((item) => item.id === image.id
+            ? { ...item, url: uploaded.url, previewUrl: uploaded.url, file: undefined, status: "uploaded", progress: 100 }
+            : item));
+          uploadedCount += 1;
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "Upload failed. Retry this photo.";
+          setImages((current) => current.map((item) => item.id === image.id
+            ? { ...item, status: "failed", error: message }
+            : item));
+          failedCount += 1;
+        }
+      });
+    } finally {
+      setUploadingImages(false);
+    }
+
+    if (uploadedCount > 0) toast.success(`${uploadedCount} photo${uploadedCount === 1 ? "" : "s"} uploaded. Save the listing to keep them.`);
+    if (failedCount > 0) toast.error(`${failedCount} photo${failedCount === 1 ? "" : "s"} failed. Retry only the failed photos.`);
   }
 
   function removeImage(i: number) {
+    const image = images[i];
+    if (!image) return;
+    const imageUrl = image.url;
+    if (imageUrl) setRemovedImages((current) => current.includes(imageUrl) ? current : [...current, imageUrl]);
+    if (image.previewUrl.startsWith("blob:")) URL.revokeObjectURL(image.previewUrl);
     setImages((prev) => prev.filter((_, idx) => idx !== i));
   }
 
@@ -670,13 +774,23 @@ function ListingForm({
       const j = i + dir;
       if (j < 0 || j >= prev.length) return prev;
       const next = [...prev];
-      [next[i], next[j]] = [next[j], next[i]];
+      const currentImage = next[i];
+      const targetImage = next[j];
+      if (!currentImage || !targetImage) return prev;
+      next[i] = targetImage;
+      next[j] = currentImage;
       return next;
     });
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const incompleteImages = images.filter((image) => image.fingerprint && image.status !== "uploaded");
+    if (incompleteImages.length > 0) {
+      const hasFailures = incompleteImages.some((image) => image.status === "failed");
+      toast.error(hasFailures ? "Retry or remove failed photos before saving the listing." : "Upload or remove selected photos before saving the listing.");
+      return;
+    }
     if (!slug.trim()) {
       toast.error("Slug is required");
       return;
@@ -701,7 +815,7 @@ function ListingForm({
       baths: baths || null,
       area_sqft: areaSqft || null,
       price_per_sqft: pricePerSqft || null,
-      images,
+      images: [...new Set(images.flatMap((image) => image.url ? [image.url] : []))],
       whatsapp_number: whatsappNumber,
       slug: slug.trim(),
       is_active: isActive,
@@ -713,16 +827,39 @@ function ListingForm({
     setSaving(false);
     if (error) toast.error(error.message);
     else {
+      let cleanupFailed = false;
+      if (removedImages.length > 0) {
+        try {
+          await deleteUploadedImages(removedImages);
+        } catch {
+          cleanupFailed = true;
+        }
+      }
       toast.success(initial ? "Updated" : "Created");
+      if (cleanupFailed) toast.error("The listing was saved, but one or more removed photo files could not be deleted.");
       onSaved();
     }
+  }
+
+  async function cancelForm() {
+    for (const image of images) {
+      if (image.previewUrl.startsWith("blob:")) URL.revokeObjectURL(image.previewUrl);
+    }
+    if (newUploadedImages.length > 0) {
+      try {
+        await deleteUploadedImages(newUploadedImages);
+      } catch {
+        toast.error("The form was closed, but some unsaved photo files could not be deleted.");
+      }
+    }
+    onClose();
   }
 
   return (
     <form onSubmit={submit} className="mb-6 rounded-xl border border-border/70 bg-surface p-6 space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="font-bold">{initial ? "Edit Listing" : "New Listing"}</h3>
-        <button type="button" onClick={onClose} className="text-muted-foreground">
+        <button type="button" onClick={() => void cancelForm()} disabled={saving || uploadingImages} className="text-muted-foreground disabled:opacity-50">
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -817,66 +954,109 @@ function ListingForm({
       </Field>
 
       <Field label="Image Gallery">
-        <input type="file" accept="image/*" multiple onChange={onFiles} className="text-sm" />
-        {uploading && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
-            <Loader2 className="h-4 w-4 animate-spin" /> Uploading…
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            multiple
+            onChange={onFiles}
+            disabled={uploadingImages || saving}
+            className="max-w-full text-sm"
+          />
+          {images.some((image) => image.fingerprint && image.status === "selected") && (
+            <Button
+              type="button"
+              onClick={() => void uploadPhotos(["selected"])}
+              disabled={uploadingImages || saving}
+              size="sm"
+            >
+              {uploadingImages ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Upload aria-hidden="true" />}
+              Upload selected ({images.filter((image) => image.fingerprint && image.status === "selected").length})
+            </Button>
+          )}
+          {images.some((image) => image.status === "failed") && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void uploadPhotos(["failed"])}
+              disabled={uploadingImages || saving}
+              size="sm"
+            >
+              <RotateCcw aria-hidden="true" /> Retry failed ({images.filter((image) => image.status === "failed").length})
+            </Button>
+          )}
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">JPEG, JPG, PNG, or WebP · up to 30 MB before optimization · 20+ photos supported</p>
+        {images.some((image) => image.fingerprint) && (
+          <p aria-live="polite" className="mt-2 text-xs text-muted-foreground">
+            {images.filter((image) => image.fingerprint).length} selected · {images.filter((image) => image.fingerprint && image.status === "uploaded").length} uploaded · {images.filter((image) => image.status === "uploading").length} uploading · {images.filter((image) => image.status === "failed").length} failed
+          </p>
         )}
         {images.length > 0 && (
           <>
-          <p className="mt-3 text-xs text-muted-foreground">Drag photos or use the arrows to arrange. Photo #1 is the cover.</p>
-          <div className="mt-2 grid grid-cols-3 md:grid-cols-5 gap-2">
-            {images.map((url, i) => (
+          <p className="mt-3 text-xs text-muted-foreground">Photo #1 is the cover.</p>
+          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            {images.map((image, i) => (
               <div
-                key={url + i}
-                draggable
+                key={image.id}
+                draggable={!uploadingImages}
                 onDragStart={(e) => e.dataTransfer.setData("text/plain", String(i))}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
                   e.preventDefault();
                   const from = Number(e.dataTransfer.getData("text/plain"));
-                  if (Number.isNaN(from) || from === i) return;
+                  if (uploadingImages || Number.isNaN(from) || from === i) return;
                   setImages((prev) => {
                     const next = [...prev];
                     const [m] = next.splice(from, 1);
+                    if (!m) return prev;
                     next.splice(i, 0, m);
                     return next;
                   });
                 }}
-                className="relative group cursor-move"
+                className="overflow-hidden rounded-md border border-border bg-surface"
               >
-                <img src={url} alt="" className="w-full aspect-square object-cover rounded" />
-                <span className="absolute top-1 left-1 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-gold text-gold-foreground">
-                  #{i + 1}{i === 0 ? " Cover" : ""}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => removeImage(i)}
-                  className="absolute top-1 right-1 p-1 bg-background/80 rounded"
-                  aria-label="Remove"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-                <div className="absolute bottom-1 inset-x-1 flex justify-between">
+                <div className="relative">
+                  <img src={image.previewUrl} alt={`Property photo ${i + 1}`} className="aspect-square w-full object-cover" />
+                  <span className="absolute left-1 top-1 rounded bg-gold px-1.5 py-0.5 text-[10px] font-semibold text-gold-foreground">
+                    #{i + 1}{i === 0 ? " Cover" : ""}
+                  </span>
                   <button
                     type="button"
-                    disabled={i === 0}
-                    onClick={() => moveImage(i, -1)}
-                    className="p-1.5 bg-background/90 rounded disabled:opacity-30"
-                    aria-label="Move left"
+                    onClick={() => removeImage(i)}
+                    disabled={uploadingImages || saving}
+                    className="absolute right-1 top-1 rounded bg-background/90 p-1 disabled:opacity-40"
+                    aria-label={`Remove photo ${i + 1}`}
                   >
-                    <ArrowUp className="h-3.5 w-3.5 -rotate-90" />
+                    <X className="h-3 w-3" />
                   </button>
-                  <button
-                    type="button"
-                    disabled={i === images.length - 1}
-                    onClick={() => moveImage(i, 1)}
-                    className="p-1.5 bg-background/90 rounded disabled:opacity-30"
-                    aria-label="Move right"
-                  >
-                    <ArrowUp className="h-3.5 w-3.5 rotate-90" />
-                  </button>
+                </div>
+                <div className="space-y-1.5 p-2">
+                  <p className={cn("min-h-8 text-xs", image.status === "failed" ? "text-destructive" : image.status === "uploaded" ? "text-whatsapp" : "text-muted-foreground")}>
+                    {image.status === "existing" ? "Saved" : image.status === "selected" ? "Ready to upload" : image.status === "uploading" ? image.progress === null ? "Preparing image…" : `Uploading ${image.progress ?? 0}%` : image.status === "uploaded" ? "Uploaded · not yet saved" : "Upload failed"}
+                  </p>
+                  {image.status === "uploading" && <progress aria-label={`Photo ${i + 1} upload progress`} max={100} value={image.progress ?? 0} className="h-1 w-full accent-[var(--gold)]" />}
+                  {image.error && <p role="alert" className="break-words text-[11px] text-destructive">{image.error}</p>}
+                  <div className="flex items-center justify-between border-t border-border/70 pt-1">
+                    <button
+                      type="button"
+                      disabled={i === 0 || uploadingImages}
+                      onClick={() => moveImage(i, -1)}
+                      className="rounded p-1 hover:bg-surface-elevated disabled:opacity-30"
+                      aria-label={`Move photo ${i + 1} earlier`}
+                    >
+                      <ArrowUp className="h-3.5 w-3.5 -rotate-90" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={i === images.length - 1 || uploadingImages}
+                      onClick={() => moveImage(i, 1)}
+                      className="rounded p-1 hover:bg-surface-elevated disabled:opacity-30"
+                      aria-label={`Move photo ${i + 1} later`}
+                    >
+                      <ArrowUp className="h-3.5 w-3.5 rotate-90" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -891,12 +1071,12 @@ function ListingForm({
       </label>
 
       <div className="flex gap-2 justify-end pt-2">
-        <button type="button" onClick={onClose} className="px-4 py-2 text-sm rounded-lg border border-border">
+        <button type="button" onClick={() => void cancelForm()} disabled={saving || uploadingImages} className="px-4 py-2 text-sm rounded-lg border border-border disabled:opacity-50">
           Cancel
         </button>
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploadingImages}
           className="px-4 py-2 text-sm rounded-lg bg-gold text-gold-foreground font-semibold disabled:opacity-60 inline-flex items-center gap-2"
         >
           {saving ? "Saving…" : <><Check className="h-4 w-4" /> Save Listing</>}
