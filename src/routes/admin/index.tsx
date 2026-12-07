@@ -536,9 +536,9 @@ function ListingsTab() {
         <ListingForm
           initial={editing}
           onClose={() => setShowForm(false)}
-          onSaved={() => {
+          onSaved={async () => {
+            await load();
             setShowForm(false);
-            load();
           }}
         />
       )}
@@ -628,7 +628,7 @@ function ListingForm({
 }: {
   initial: Listing | null;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: () => void | Promise<void>;
 }) {
   const [businessName, setBusinessName] = useState(initial?.business_name ?? "");
   const [propertyTitle, setPropertyTitle] = useState(initial?.property_title ?? "");
@@ -837,7 +837,7 @@ function ListingForm({
       }
       toast.success(initial ? "Updated" : "Created");
       if (cleanupFailed) toast.error("The listing was saved, but one or more removed photo files could not be deleted.");
-      onSaved();
+      await onSaved();
     }
   }
 
