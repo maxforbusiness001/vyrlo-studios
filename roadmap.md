@@ -4,3 +4,9 @@
 - [x] Build the public portfolio directory and shareable portfolio pages.
 - [x] Preserve all-property browsing, individual listing URLs, and existing studio projects.
 - [x] Verify create, edit, publish, assign, move, remove, delete, and responsive public flows.
+
+# Admin Photo Upload Reliability
+
+- [ ] Replace unbounded all-or-nothing listing uploads with a three-at-a-time queue, previews, progress, clear per-file errors, and retry.
+- [ ] Compress supported images before upload; keep ordered images in the existing listing field and preserve admin-only storage access.
+- [ ] Verify upload, retry, save, refresh, and public listing display with one, five, twenty, and additional images; clean up temporary test data.
