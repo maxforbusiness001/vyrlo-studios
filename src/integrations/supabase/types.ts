@@ -16,20 +16,20 @@ export type Database = {
     Tables: {
       listings: {
         Row: {
-          amenities: Json
+          amenities: NonNullable<Json>
           area_sqft: string | null
           baths: string | null
           bhk_type: string | null
           business_name: string
           created_at: string
           description: string
-          highlights: Json
+          highlights: NonNullable<Json>
           id: string
-          images: Json
+          images: NonNullable<Json>
           is_active: boolean
           location: string | null
           location_link: string | null
-          nearby_landmarks: Json
+          nearby_landmarks: NonNullable<Json>
           overview: string
           portfolio_id: string | null
           price: string | null
@@ -39,21 +39,22 @@ export type Database = {
           video_tour_url: string | null
           whatsapp_number: string
         }
+        ComputedFields: never
         Insert: {
-          amenities?: Json
+          amenities?: NonNullable<Json>
           area_sqft?: string | null
           baths?: string | null
           bhk_type?: string | null
           business_name: string
           created_at?: string
           description?: string
-          highlights?: Json
+          highlights?: NonNullable<Json>
           id?: string
-          images?: Json
+          images?: NonNullable<Json>
           is_active?: boolean
           location?: string | null
           location_link?: string | null
-          nearby_landmarks?: Json
+          nearby_landmarks?: NonNullable<Json>
           overview?: string
           portfolio_id?: string | null
           price?: string | null
@@ -64,20 +65,20 @@ export type Database = {
           whatsapp_number: string
         }
         Update: {
-          amenities?: Json
+          amenities?: NonNullable<Json>
           area_sqft?: string | null
           baths?: string | null
           bhk_type?: string | null
           business_name?: string
           created_at?: string
           description?: string
-          highlights?: Json
+          highlights?: NonNullable<Json>
           id?: string
-          images?: Json
+          images?: NonNullable<Json>
           is_active?: boolean
           location?: string | null
           location_link?: string | null
-          nearby_landmarks?: Json
+          nearby_landmarks?: NonNullable<Json>
           overview?: string
           portfolio_id?: string | null
           price?: string | null
@@ -107,6 +108,7 @@ export type Database = {
           live_link: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -141,6 +143,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           contact_phone?: string | null
           cover_image_url?: string | null
@@ -176,6 +179,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
